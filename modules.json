@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T08:48:44.595Z",
+  "updated": "2026-12-02T06:34:29.250Z",
   "modules": [
     {
       "name_th": "GWM Overview Dashboard",
@@ -123,6 +123,17 @@
       "desc_en": "",
       "url": "https://natchanontitle-cloud.github.io/Tech-report/",
       "icon": "bg",
+      "roles": [
+        "rsm"
+      ]
+    },
+    {
+      "name_th": "GWM ข่าวสาร Present (อ.Eddy)",
+      "name_en": "GWM ข่าวสาร Present (อ.Eddy)",
+      "desc_th": "GWM ข่าวสาร Present (อ.Eddy)",
+      "desc_en": "",
+      "url": "https://gwmglobal.sharepoint.com/:p:/s/AftersalesDepartmentTH/IQAvT4ztx9ufSoOpAs5vLW2OARpGXgC_sil-AfyodNY21Ts?e=eXU6SL",
+      "icon": "csi",
       "roles": [
         "rsm"
       ]
