@@ -1,6 +1,17 @@
 {
-  "updated": "2026-11-21T10:33:06.709Z",
+  "updated": "2026-12-02T06:36:25.881Z",
   "manuals": [
+    {
+      "title_th": "Present Dec 2026_อ.Eddy",
+      "title_en": "Present Dec 2026_อ.Eddy",
+      "module": "",
+      "roles": [
+        "rsm"
+      ],
+      "added": "2026-12-02",
+      "src": "https://gwmglobal.sharepoint.com/:p:/s/AftersalesDepartmentTH/IQAvT4ztx9ufSoOpAs5vLW2OARpGXgC_sil-AfyodNY21Ts?e=eXU6SL",
+      "kind": "link"
+    },
     {
       "title_th": "คู่มือ_ตรวจเช็คการสร้างตารางนัดหมาย",
       "title_en": "Manual_Time Slot_Check",
@@ -64,12 +75,12 @@
       "title_th": "ส่งอีเมลง่ายๆ (SSOS)",
       "title_en": "EMAIL",
       "module": "",
+      "src": "manuals/email-202611211033.html",
+      "kind": "html",
+      "added": "2026-11-21",
       "roles": [
         "rsm"
-      ],
-      "added": "2026-11-21",
-      "kind": "html",
-      "src": "manuals/email-202611211033.html"
+      ]
     }
   ]
 }
