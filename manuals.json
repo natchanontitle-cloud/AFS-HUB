@@ -1,16 +1,16 @@
 {
-  "updated": "2026-12-02T06:36:25.881Z",
+  "updated": "2026-12-15T04:33:44.073Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
       "title_en": "Present Dec 2026_อ.Eddy",
       "module": "",
+      "src": "https://gwmglobal.sharepoint.com/:p:/s/AftersalesDepartmentTH/IQAvT4ztx9ufSoOpAs5vLW2OARpGXgC_sil-AfyodNY21Ts?e=eXU6SL",
+      "kind": "link",
+      "added": "2026-12-02",
       "roles": [
         "rsm"
-      ],
-      "added": "2026-12-02",
-      "src": "https://gwmglobal.sharepoint.com/:p:/s/AftersalesDepartmentTH/IQAvT4ztx9ufSoOpAs5vLW2OARpGXgC_sil-AfyodNY21Ts?e=eXU6SL",
-      "kind": "link"
+      ]
     },
     {
       "title_th": "คู่มือ_ตรวจเช็คการสร้างตารางนัดหมาย",
@@ -81,6 +81,17 @@
       "roles": [
         "rsm"
       ]
+    },
+    {
+      "title_th": "Email SSOS Safety stock",
+      "title_en": "Email SSOS Safety stock",
+      "module": "SSOS",
+      "roles": [
+        "rsm"
+      ],
+      "added": "2026-12-15",
+      "kind": "html",
+      "src": "manuals/email-ssos-safety-stock-202612150433.html"
     }
   ]
 }
