@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T04:33:50.240Z",
+  "updated": "2026-12-15T04:35:42.783Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -83,15 +83,15 @@
       ]
     },
     {
-      "title_th": "Email SSOS Safety stock",
-      "title_en": "Email SSOS Safety stock",
+      "title_th": "ส่งอีเมล SSOS_Safety stock V2",
+      "title_en": "ส่งอีเมล SSOS_Safety stock V2",
       "module": "SSOS",
       "roles": [
         "rsm"
       ],
       "added": "2026-12-15",
       "kind": "html",
-      "src": "manuals/email-ssos-safety-stock-202612150433.html"
+      "src": "manuals/ssos_safety-stock-v2-202612150435.html"
     }
   ]
 }
