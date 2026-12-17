@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T06:35:20.073Z",
+  "updated": "2026-12-17T02:46:35.783Z",
   "modules": [
     {
       "name_th": "GWM Overview Dashboard",
@@ -113,6 +113,18 @@
       "url": "https://natchanontitle-cloud.github.io/GWM-visit-plan/",
       "icon": "crm",
       "roles": [
+        "rsm"
+      ]
+    },
+    {
+      "name_th": "ลิงก์สำหรับเข้าสู่ระบบยื่น Invoice**",
+      "name_en": "Issue Invoice",
+      "desc_th": "",
+      "desc_en": "",
+      "url": "https://gwmafsthi.github.io/Invoice-submission/",
+      "icon": "bg",
+      "roles": [
+        "partner",
         "rsm"
       ]
     },
