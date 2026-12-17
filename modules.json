@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T02:50:55.424Z",
+  "updated": "2026-12-17T02:54:53.998Z",
   "modules": [
     {
       "name_th": "GWM Overview Dashboard",
@@ -117,8 +117,8 @@
       ]
     },
     {
-      "name_th": "ระบบยื่น Invoice",
-      "name_en": "Issue Invoice",
+      "name_th": "ระบบยื่น Invoice (Incentive & Commission)",
+      "name_en": "Issue Invoice (Incentive & Commission)",
       "desc_th": "",
       "desc_en": "",
       "url": "https://gwmafsthi.github.io/Invoice-submission/",
