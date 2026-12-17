@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T04:36:27.926Z",
+  "updated": "2026-12-17T02:50:03.833Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -60,6 +60,18 @@
       ]
     },
     {
+      "title_th": "ระบบยื่น Invoice",
+      "title_en": "Issue Invoice",
+      "module": "",
+      "roles": [
+        "partner",
+        "rsm"
+      ],
+      "added": "2026-12-17",
+      "src": "https://gwmafsthi.github.io/Invoice-submission/",
+      "kind": "link"
+    },
+    {
       "title_th": "VOR live",
       "title_en": "",
       "module": "VOR live",
@@ -86,12 +98,12 @@
       "title_th": "ส่งอีเมล SSOS_Safety stock V2",
       "title_en": "ส่งอีเมล SSOS_Safety stock V2",
       "module": "SSOS",
+      "src": "manuals/ssos_safety-stock-v2-202612150436.html",
+      "kind": "html",
+      "added": "2026-12-15",
       "roles": [
         "rsm"
-      ],
-      "added": "2026-12-15",
-      "kind": "html",
-      "src": "manuals/ssos_safety-stock-v2-202612150436.html"
+      ]
     }
   ]
 }
