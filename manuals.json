@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T02:55:29.141Z",
+  "updated": "2026-12-17T04:39:31.150Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -62,7 +62,7 @@
     {
       "title_th": "ระบบยื่น Invoice (Incentive & Commission)",
       "title_en": "Issue Invoice (Incentive & Commission)",
-      "module": "",
+      "module": "ระบบยื่น Invoice (Incentive & Commission)",
       "roles": [
         "partner",
         "rsm"
