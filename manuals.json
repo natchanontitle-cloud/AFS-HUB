@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T06:25:19.951Z",
+  "updated": "2026-12-18T06:26:10.496Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -63,13 +63,12 @@
       "title_th": "ระบบยื่น Invoice (Incentive & Commission)",
       "title_en": "Issue Invoice (Incentive & Commission)",
       "module": "ระบบยื่น Invoice (Incentive & Commission)",
-      "src": "https://gwmafsthi.github.io/Invoice-submission/",
-      "kind": "link",
-      "added": "2026-12-17",
       "roles": [
-        "partner",
         "rsm"
-      ]
+      ],
+      "added": "2026-12-17",
+      "src": "https://gwmafsthi.github.io/Invoice-submission/",
+      "kind": "link"
     },
     {
       "title_th": "VOR live",
