@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T02:54:53.998Z",
+  "updated": "2026-12-23T07:10:42.425Z",
   "modules": [
     {
       "name_th": "GWM Overview Dashboard",
@@ -147,6 +147,18 @@
       "url": "https://gwmglobal.sharepoint.com/:p:/s/AftersalesDepartmentTH/IQAvT4ztx9ufSoOpAs5vLW2OARpGXgC_sil-AfyodNY21Ts?e=eXU6SL",
       "icon": "csi",
       "roles": [
+        "rsm"
+      ]
+    },
+    {
+      "name_th": "เครื่องมือคำนวณเป้า",
+      "name_en": "Target Calculator",
+      "desc_th": "คำนวณเป้า",
+      "desc_en": "คำนวณเป้า",
+      "url": "https://natchanontitle-cloud.github.io/Target-calculator/",
+      "icon": "chart",
+      "roles": [
+        "partner",
         "rsm"
       ]
     }
