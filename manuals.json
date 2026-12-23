@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T06:26:10.496Z",
+  "updated": "2026-12-23T07:18:54.511Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -64,6 +64,7 @@
       "title_en": "Issue Invoice (Incentive & Commission)",
       "module": "ระบบยื่น Invoice (Incentive & Commission)",
       "roles": [
+        "partner",
         "rsm"
       ],
       "added": "2026-12-17",
@@ -108,12 +109,12 @@
       "title_th": "รหัส GWM Partner Portal (Commision & Incentive)",
       "title_en": "รหัส GWM Partner Portal (Commision & Incentive)",
       "module": "ระบบยื่น Invoice (Incentive & Commission)",
+      "src": "https://gwmglobal.sharepoint.com/:x:/r/sites/AftersalesDepartmentTH/Shared%20Documents/Field%20Operation/99_RSM%20Department/Back%20up%20and%20Hand%20over%20old%20staff/99)%20RSM/01_Natchanon/99_Format/Invoice%20submission%20username%20password.xlsx?d=w321d9499f7e84f72b13b67a80f282be0&csf=1&web=1&e=CG30ej",
+      "kind": "link",
+      "added": "2026-12-18",
       "roles": [
         "rsm"
-      ],
-      "added": "2026-12-18",
-      "src": "https://gwmglobal.sharepoint.com/:x:/r/sites/AftersalesDepartmentTH/Shared%20Documents/Field%20Operation/99_RSM%20Department/Back%20up%20and%20Hand%20over%20old%20staff/99)%20RSM/01_Natchanon/99_Format/Invoice%20submission%20username%20password.xlsx?d=w321d9499f7e84f72b13b67a80f282be0&csf=1&web=1&e=CG30ej",
-      "kind": "link"
+      ]
     }
   ]
 }
