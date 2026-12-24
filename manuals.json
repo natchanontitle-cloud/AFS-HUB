@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T05:02:05.161Z",
+  "updated": "2026-12-24T06:21:56.557Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -131,12 +131,24 @@
       "title_th": "GCIP",
       "title_en": "GCIP",
       "module": "",
+      "src": "https://osgreatwall.crm5.dynamics.com/main.aspx?forceUCI=1&pagetype=apps",
+      "kind": "link",
+      "added": "2026-12-24",
       "roles": [
+        "rsm"
+      ]
+    },
+    {
+      "title_th": "ผู้จัดการเขตตามศูนย์บริการ_RSM 2027_R1",
+      "title_en": "RSM_Zone_2027_R1",
+      "module": "",
+      "roles": [
+        "partner",
         "rsm"
       ],
       "added": "2026-12-24",
-      "src": "https://osgreatwall.crm5.dynamics.com/main.aspx?forceUCI=1&pagetype=apps",
-      "kind": "link"
+      "kind": "pdf",
+      "src": "manuals/rsm_zone_2027_r1-202612240621.pdf"
     }
   ]
 }
