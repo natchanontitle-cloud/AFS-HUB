@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T04:19:26.498Z",
+  "updated": "2026-12-24T04:34:41.478Z",
   "modules": [
     {
       "name_th": "GWM Overview Dashboard",
@@ -169,6 +169,17 @@
       "desc_en": "MRO 2027",
       "url": "https://gwmglobal.sharepoint.com/:x:/r/sites/AftersalesDepartmentTH/_layouts/15/Doc.aspx?sourcedoc=%7BA331FAD5-59FD-42C5-9E5D-F197FC2C2200%7D&file=MRO%20Q12027%20Ver01%20(AVG%202%20Month).xlsx&action=default&mobileredirect=true&wdwpf=doclib-c",
       "icon": "link",
+      "roles": [
+        "rsm"
+      ]
+    },
+    {
+      "name_th": "PS submission_Share drive",
+      "name_en": "PS submission_Share drive",
+      "desc_th": "",
+      "desc_en": "",
+      "url": "https://gwmglobal.sharepoint.com/sites/AftersalesDepartmentTH/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FAftersalesDepartmentTH%2FShared%20Documents%2FField%20Operation%2F99%5FRSM%20Department%2FBack%20up%20and%20Hand%20over%20old%20staff%2F99%29%20RSM%2F01%5FNatchanon%2F2026%2F01%5FDealer%20Submission%2F02%5FPS&viewid=50400e4f%2Dcc6d%2D4822%2D81a8%2Ddf97d889e722&p=true&ga=1",
+      "icon": "bg",
       "roles": [
         "rsm"
       ]
