@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T07:32:08.699Z",
+  "updated": "2026-12-24T07:55:25.728Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -149,6 +149,18 @@
         "partner",
         "rsm"
       ]
+    },
+    {
+      "title_th": "คู่มือยื่น Incentive & commission",
+      "title_en": "คู่มือยื่น Incentive & commission",
+      "module": "ระบบยื่น Invoice (Incentive & Commission)",
+      "roles": [
+        "partner",
+        "rsm"
+      ],
+      "added": "2026-12-24",
+      "src": "https://gwmglobal.sharepoint.com/:f:/s/AftersalesDepartmentTH/IgA_hEszRsKrRKH-ALNzO812ARIq5iw2Xjo_8G3UEnJmwHE?e=s70IJa",
+      "kind": "link"
     }
   ]
 }
