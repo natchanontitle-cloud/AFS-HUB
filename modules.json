@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T07:10:42.425Z",
+  "updated": "2026-12-24T04:19:21.402Z",
   "modules": [
     {
       "name_th": "GWM Overview Dashboard",
@@ -159,6 +159,17 @@
       "icon": "chart",
       "roles": [
         "partner",
+        "rsm"
+      ]
+    },
+    {
+      "name_th": "MRO 2027",
+      "name_en": "MRO 2027",
+      "desc_th": "MRO 2027",
+      "desc_en": "MRO 2027",
+      "url": "https://gwmglobal.sharepoint.com/:x:/r/sites/AftersalesDepartmentTH/_layouts/15/Doc.aspx?sourcedoc=%7BA331FAD5-59FD-42C5-9E5D-F197FC2C2200%7D&file=MRO%20Q12027%20Ver01%20(AVG%202%20Month).xlsx&action=default&mobileredirect=true&wdwpf=doclib-c",
+      "icon": "link",
+      "roles": [
         "rsm"
       ]
     }
