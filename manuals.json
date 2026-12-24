@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T01:52:08.711Z",
+  "updated": "2026-12-24T01:53:24.738Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -118,14 +118,14 @@
     },
     {
       "title_th": "SSOS+DASOM Draft",
-      "title_en": "",
+      "title_en": "SSOS+DASOM Draft",
       "module": "",
       "roles": [
         "rsm"
       ],
       "added": "2026-12-24",
       "kind": "html",
-      "src": "manuals/ssos-2027-dashboard-202612240152.html"
+      "src": "manuals/ssosdasom-draft-202612240153.html"
     }
   ]
 }
