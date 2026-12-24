@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSOS 2027 Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#667085;--line:#e4e7ec;--gwm:#c8102e;--gwm-soft:#fde8eb;--self:#475467;--self-soft:#eef1f5;--ok:#12805c;--ok-soft:#e3f5ee;--bad:#c4320a;--bad-soft:#fdece6;--na:#98a2b3;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo{width:38px;height:32px;border-radius:8px;background:var(--gwm);color:#fff;display:grid;place-items:center;font-size:10.5px;letter-spacing:.02em;font-weight:700}
+.tabs{display:flex;gap:4px;margin-left:12px}
+.tab{border:0;background:none;padding:8px 14px;border-radius:8px;color:var(--mute);font-weight:500}
+.tab.on{background:var(--gwm-soft);color:var(--gwm)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--self-soft);font-size:12px;font-weight:500;color:var(--self);white-space:nowrap}
+.chip.g{background:var(--gwm-soft);color:var(--gwm)}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:9px;font-weight:500}
+.btn:hover{border-color:#cfd4dc}
+.btn.p{background:var(--gwm);border-color:var(--gwm);color:#fff}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1320px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 12px}
+.sub{color:var(--mute);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.f{display:flex;flex-direction:column;gap:3px}
+.f label{font-size:12px;color:var(--mute)}
+select,input[type=text],input[type=month],input[type=number],input[type=password],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:0}
+select:focus,input:focus,textarea:focus{outline:2px solid #f5b5bf;border-color:var(--gwm)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi .l{font-size:12px;color:var(--mute)}
+.kpi .v{font-size:28px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chartbox{position:relative;height:300px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;background:#fafbfc;position:sticky;top:0;cursor:default}
+th.s{cursor:pointer;user-select:none}
+th.s:hover{color:var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tscroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.bar{height:8px;border-radius:4px;background:#eef0f3;position:relative;min-width:80px}
+.pslink{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px dashed #cfd4dc}.pslink:hover{color:var(--gwm);border-color:var(--gwm)}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--gwm)}
+.gap-pos{color:var(--bad);font-weight:600}.gap-neg{color:var(--ok);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:13px}
+.seg button.on{background:var(--ink);color:#fff}
+.langseg button{padding:4px 10px;font-size:12px;font-weight:600}
+/* login */
+.login{max-width:560px;margin:50px auto}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.pick button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px;text-align:left}
+.pick button b{display:block;font-size:15px}
+.pick button span{font-size:12px;color:var(--mute)}
+.pick button.on{border-color:var(--gwm);background:var(--gwm-soft)}
+.sidehead{font-size:12px;font-weight:600;color:var(--mute);margin-top:14px;text-transform:uppercase;letter-spacing:.04em}
+/* evaluate */
+.evhead{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:12px}
+.prog{height:10px;border-radius:5px;background:#eef0f3;overflow:hidden;width:220px}
+.prog b{display:block;height:100%;background:var(--gwm)}
+.kpitabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.kpitabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.kpitabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pillar{font-weight:600;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.item{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:44px 1fr 250px;gap:12px}
+.item.ro{background:#fafbfc}
+.item .no{font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.item .q{font-weight:500}
+.item .qt{color:#344054;margin-top:2px}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}
+.yn{display:flex;gap:6px}
+.yn button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 0;font-weight:600;font-size:13px}
+.yn button.Y.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn button.N.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.yn button.NA.on{background:var(--na);border-color:var(--na);color:#fff}
+.yn button:disabled{cursor:not-allowed}
+.note{width:100%;margin-top:6px;font-size:13px;resize:vertical;min-height:34px}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.photos .ph{position:relative;width:54px;height:54px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.photos .ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.photos .ph button{position:absolute;top:1px;right:1px;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:5px;font-size:11px;line-height:1;padding:2px 4px}
+.addph{display:inline-flex;align-items:center;gap:4px;border:1px dashed #cfd4dc;border-radius:7px;padding:5px 9px;font-size:12px;color:var(--mute);cursor:pointer;background:#fff}
+.other{font-size:12px;margin-top:6px;color:var(--mute)}
+.badge{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700}
+.badge.Y{background:var(--ok-soft);color:var(--ok)}.badge.N{background:var(--bad-soft);color:var(--bad)}.badge.NA{background:#f2f4f7;color:var(--na)}.badge.E{background:#f2f4f7;color:#b0b7c3}
+/* settings */
+.stabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.settbl input[type=text],.settbl select,.settbl textarea{width:100%;font-size:12.5px;padding:5px 7px}
+.settbl td{padding:5px 6px}
+.settbl textarea{min-height:52px}
+/* report */
+.rep{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.rep h1{font-size:18px;margin:0}
+.sign{margin-top:28px;page-break-inside:avoid;break-inside:avoid}.sign td{border:1px solid #98a2b3;text-align:center;padding:14px 10px 12px;width:33.3%;font-size:13px}.sign .sline{height:54px}
+.rephead{display:grid;grid-template-columns:1fr auto;gap:16px;margin:10px 0 14px;align-items:end}
+.repinfo td{border:0;padding:2px 12px 2px 0;font-size:13px}
+.repscore{display:flex;gap:10px}
+.repscore div{border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-align:center;min-width:120px}
+.repscore b{display:block;font-size:22px}
+.reptbl th{background:#1f2937;color:#fff;font-size:12px;position:static}
+.reptbl td{font-size:12px;overflow-wrap:anywhere}
+.reptbl .cap{font-weight:700;background:#f8f9fb}
+.reptbl img{width:92px;height:68px;object-fit:cover;border-radius:4px;margin:2px;border:1px solid var(--line)}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14171c;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:99;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;z-index:90}
+.lb img{max-width:92vw;max-height:90vh;border-radius:8px}
+.demo{font-size:12px;color:var(--mute);margin-top:14px}
+.demobox{margin-top:16px;padding:12px 14px;border:1px dashed #f5b5bf;background:#fff7f8;border-radius:10px;font-size:13px}
+.demobox code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.demobar{background:#fff4d6;color:#7a4b00;text-align:center;font-size:13px;padding:6px;display:flex;gap:10px;justify-content:center;align-items:center;border-bottom:1px solid #f1d58a}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}.chead h3{margin:4px 0}
+.cbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cbar select{padding:4px 8px;font-size:12.5px;max-width:190px}
+.bar i{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1f2937;border-radius:1px}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.sctile .l{font-size:13px;color:var(--mute);font-weight:600}.sctile .v{font-size:32px;font-weight:700;margin:2px 0 8px}
+.sctile .rk{display:flex;gap:8px;margin-bottom:8px}.sctile .rk div{flex:1;background:#f8f9fb;border-radius:8px;padding:6px 8px}.sctile .rk span{display:block;font-size:11px;color:var(--mute)}.sctile .rk b{font-size:16px}
+.schead{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 14px;gap:12px}
+.sclist{margin:0;padding-left:18px}.sclist li{margin:6px 0}.sclist.items{list-style:none;padding:0}.sclist.items li{border-bottom:1px solid var(--line);padding:6px 0}
+.awgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+ol.aw{list-style:none;margin:0;padding:0}ol.aw li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line)}ol.aw li.me{background:var(--gwm-soft);border-radius:6px}
+ol.aw .nm{flex:1;min-width:0}ol.aw b{font-variant-numeric:tabular-nums}
+.medal{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#eef0f3;color:var(--mute);flex:none}
+.medal.m1{background:#f5c542;color:#5a4300}.medal.m2{background:#cfd6df;color:#39424e}.medal.m3{background:#e0a77a;color:#5b3415}
+.savebar{position:sticky;bottom:0;z-index:15;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 -4px 16px rgba(16,24,40,.08)}
+.item.flash{outline:3px solid #f5b5bf}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.panel{margin-bottom:14px;padding:18px}
+.panel .chead{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.panel .chead h3{font-size:16px;margin:0 0 2px}
+.eyebrow{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--gwm);color:#fff;font-size:11px;font-weight:700;margin-bottom:6px}
+.cbar label.sub{font-weight:600}
+.cbar select.strong{border-color:var(--ink);font-weight:600}
+.wgrid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:center}
+.wtbl th{background:none;position:static;border-bottom:1px solid var(--line)}
+.wtbl td{vertical-align:middle}
+.wtbl tr.tot td{border-top:2px solid var(--ink);border-bottom:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+.wbar{width:34%;min-width:120px}.wbarh{font-weight:500}
+.wb{display:flex;height:10px;border-radius:5px;background:#f2f4f7;overflow:hidden}.wb b{background:#1f2937}.wb s{background:#f8b4b4;text-decoration:none}
+@media (max-width:900px){.wgrid{grid-template-columns:1fr}.wgrid .chartbox{height:230px!important}.wtbl{min-width:560px}.panel{padding:12px}}
+.myrank{margin-top:10px;font-size:13px;color:var(--mute)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.item{grid-template-columns:34px 1fr}.item .ans{grid-column:1/-1}.pick{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}.tabs{margin-left:0}}
+
+/* ---- responsive layout ---- */
+body{overflow-wrap:break-word}
+.btn,.tab,.chip,.seg button{white-space:nowrap}
+.card,.f,.grid2>*{min-width:0}
+.top{flex-wrap:wrap;row-gap:6px}
+.tabs{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none}
+.who{flex-wrap:wrap;justify-content:flex-end}
+.kpis3{grid-template-columns:repeat(3,1fr)}
+.cscroll{overflow-x:auto;overflow-y:hidden}
+.sctile .rk b{white-space:nowrap}
+.awgrid{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+@media (max-width:1100px){.kpis3{grid-template-columns:1fr 1fr 1fr}.sctile .rk{flex-wrap:wrap}.sctile .rk div{flex:1 1 70px}}
+@media (max-width:900px){
+  .top{padding:8px 12px;gap:8px}
+  .brand{order:1;font-size:15px}
+  .who{order:2;margin-left:auto;gap:6px;font-size:12px}
+  .tabs{order:3;flex-basis:100%;margin:0}
+  .tab{padding:7px 11px;font-size:13.5px}
+  main{padding:12px}
+  h2{font-size:18px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi .v{font-size:24px}
+  .kpis3{grid-template-columns:1fr}
+  .evhead{grid-template-columns:1fr}
+  .evhead>div:last-child{text-align:left!important}
+  .prog{width:100%;margin-left:0!important}
+  .schead{flex-direction:column;align-items:flex-start}.schead>div:last-child{text-align:left!important}
+  .rephead{grid-template-columns:1fr}
+  .rep{padding:12px;overflow-x:auto}.reptbl{min-width:760px}
+  .chead{flex-direction:column;align-items:stretch}
+  .cbar select{max-width:none;flex:1 1 44%}
+  .filters{gap:8px}.filters .f{flex:1 1 140px}.filters select,.filters input[type=month],.filters input[type=text]{width:100%}
+  .savebar{padding:8px 10px}.savebar .sub{display:none}.savebar .btn{padding:7px 10px;font-size:13px}
+  .demobar{flex-wrap:wrap;font-size:12px;padding:5px 8px}
+  th,td{padding:6px 8px;font-size:13px}
+  .item{padding:10px;gap:8px}
+  .login{margin:16px auto}
+  .f:has(.seg){flex:1 1 100%}
+  .f .seg{display:flex;max-width:100%}.f .seg button{flex:1 1 auto;padding:7px 8px}
+  #vaSel{max-width:52vw}
+  .settbl{min-width:900px}
+  .card>table{display:block;overflow-x:auto}
+  .card input[type=text]{min-width:0;max-width:100%}
+}
+@media (max-width:480px){
+  .pick{grid-template-columns:1fr 1fr}
+  .kpi .v{font-size:21px}.kpi .l{font-size:11.5px}
+  .card{padding:12px}
+  #whoChip .chip+*{display:none}
+  .awgrid{grid-template-columns:1fr}
+}
+
+/* PDF mode: same layout on every device */
+.pdf .noprint,.pdf select,.pdf .cbar,.pdf .barcol,.pdf .chead .sub{display:none!important}
+.pdf .tscroll,.pdf .cscroll,.pdf.rep{max-height:none!important;overflow:visible!important;border:0}
+.pdf .chartbox{min-width:0!important}
+.pdf .kpis{grid-template-columns:repeat(3,1fr)!important;gap:10px}
+.pdf .grid2{grid-template-columns:1fr 1fr!important}
+.pdf .wgrid{grid-template-columns:210px 1fr!important;gap:14px}.pdf .wgrid .chartbox{height:210px!important}
+.pdf .wtbl,.pdf .reptbl,.pdf .settbl{min-width:0!important}
+.pdf .schead{flex-direction:row!important;align-items:flex-end!important}
+.pdf .sctile .rk{flex-wrap:nowrap!important}.pdf .sctile .v{font-size:28px}
+.pdf td,.pdf th{padding:5px 6px!important;font-size:11px!important;line-height:1.4}
+.pdf h2{font-size:20px}.pdf h3{font-size:14px}.pdf .card{padding:12px;break-inside:avoid}
+.pdf .rephead{grid-template-columns:1fr auto!important}
+.pdf.rep{padding:16px!important}
+.pdf .sclist li{line-height:1.45}
+.wtbl th,.wtbl td:first-child{white-space:nowrap}.pdf .wbar{width:22%;min-width:70px}.pdf .wbarh{white-space:normal}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff}
+  .top,.noprint,.toast{display:none!important}
+  main{padding:0;max-width:none}
+  .rep{border:0;padding:0}
+  .reptbl tr{page-break-inside:avoid}
+  .reptbl th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .badge,.reptbl .cap{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="top hidden" id="top">
+  <div class="brand"><div class="logo">SSOS</div>SSOS 2027</div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="who"><span id="viewAs"></span><span id="langBox"></span><span id="whoChip"></span><button class="btn sm" id="logout">ออกจากระบบ</button></div>
+</div>
+<div class="demobar hidden" id="demoBar">โหมด Demo — ข้อมูลสมมติ ไม่ใช่ข้อมูลจริง <button class="btn sm" id="demoExit">ออกจาก Demo</button></div>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script id="seed-items" type="application/json">[{"id": "i1", "no": 1, "kpi": "DASOM", "pillar": "Facility", "en": "Can customers easily find and reach the workshop from a major road?", "th": "ลูกค้าสามารถค้นหาและเข้าถึงศูนย์บริการจากถนนสายหลักได้ง่ายหรือไม่", "pos": "Owner", "crit": "Picture of building from the main road", "w": 1, "owner": "RSM", "active": true}, {"id": "i2", "no": 2, "kpi": "DASOM", "pillar": "Facility", "en": "Does the dealership have a workshop of sufficient size/capacity?", "th": "ดีลเลอร์มีพื้นที่ศูนย์บริการที่มีขนาด/กำลังการรองรับเพียงพอหรือไม่", "pos": "Owner", "crit": "Refer to Table2", "w": 1, "owner": "RSM", "active": true}, {"id": "i3", "no": 3, "kpi": "DASOM", "pillar": "Facility", "en": "Are the CI main items installed in compliance with GWM CI Standards?", "th": "ติดตั้งอุปกรณ์ CI หลักครบถ้วนตรงตามมาตรฐาน GWM หรือไม่", "pos": "Owner", "crit": "Picture of main fascia, pylon or service guide booth and entrance gate", "w": 1, "owner": "RSM", "active": true}, {"id": "i4", "no": 4, "kpi": "DASOM", "pillar": "Facility", "en": "Has it been confirmed that all external facilities meet GWM standards?", "th": "ได้ยืนยันแล้วหรือไม่ว่าสิ่งอำนวยความสะดวกภายนอกทั้งหมดเป็นไปตามมาตรฐาน GWM", "pos": "Owner", "crit": "Refer to Table3", "w": 1, "owner": "RSM", "active": true}, {"id": "i5", "no": 5, "kpi": "DASOM", "pillar": "Facility", "en": "Is the adequate number of work pays maintained?", "th": "จำนวนช่องซ่อมมีเพียงพอหรือไม่", "pos": "Owner", "crit": "Refer to Table 4", "w": 1, "owner": "RSM", "active": true}, {"id": "i6", "no": 6, "kpi": "DASOM", "pillar": "Facility", "en": "Are the workshop and parts facilities in accordance with GWM Standards?", "th": "พื้นที่ศูนย์บริการและคลังอะไหล่เป็นไปตามมาตรฐาน GWM หรือไม่", "pos": "Owner", "crit": "Picture of workshop, parts area and support room", "w": 1, "owner": "RSM", "active": true}, {"id": "i7", "no": 7, "kpi": "DASOM", "pillar": "Facility", "en": "Are washing and shower facilities provided for staff use?", "th": "มีห้องน้ำและพื้นที่อาบน้ำสำหรับพนักงานหรือไม่", "pos": "Owner", "crit": "Picture of employee comfort facilities", "w": 1, "owner": "RSM", "active": true}, {"id": "i8", "no": 8, "kpi": "DASOM", "pillar": "Facility", "en": "Does the service dealership provide a designated customer lounge?", "th": "มีห้องพักรับรองลูกค้าที่มีอุปกรณ์และสิ่งอำนวยความสะดวกครบถ้วนตามข้อกำหนดหรือไม่", "pos": "Owner", "crit": "Picture of customer lounge", "w": 1, "owner": "RSM", "active": true}, {"id": "i9", "no": 9, "kpi": "DASOM", "pillar": "Facility", "en": "Does the dealership have a designated, private customer consultation area?", "th": "มีพื้นที่ส่วนตัวสำหรับการให้คำปรึกษากับลูกค้าหรือไม่", "pos": "Owner", "crit": "Picture of customer consultation area/desk", "w": 1, "owner": "RSM", "active": true}, {"id": "i10", "no": 10, "kpi": "DASOM", "pillar": "Facility", "en": "Is the workshop fully stocked with all tools and equipment specified by GWM?", "th": "ศูนย์บริการมีเครื่องมือและอุปกรณ์ครบตามข้อกำหนดของ GWM หรือไม่", "pos": "Owner", "crit": "Picture of equipment and tools", "w": 1, "owner": "RSM", "active": true}, {"id": "i11", "no": 11, "kpi": "DASOM", "pillar": "Facility", "en": "Are all service staff wearing the required GWM uniform?", "th": "พนักงานบริการทั้งหมดแต่งกายด้วยชุดยูนิฟอร์มตามมาตรฐาน GWM หรือไม่", "pos": "Owner", "crit": "Picture of service advisor and technicians' dress with name badge", "w": 1, "owner": "RSM", "active": true}, {"id": "i12", "no": 12, "kpi": "DASOM", "pillar": "Facility", "en": "Is the Service Drive clearly marked and visible from the parking areas?", "th": "มีป้ายบอกตำแหน่งต่างๆชัดเจน มองเห็นได้จากลานจอดรถหรือไม่", "pos": "Owner", "crit": "Picture of service drive", "w": 1, "owner": "RSM", "active": true}, {"id": "i13", "no": 13, "kpi": "DASOM", "pillar": "Facility", "en": "Is the highest-level certificate displayed in the service reception and/or customer waiting area?", "th": "มีการจัดแสดงใบรับรองระดับการอบรมพนักงานในพื้นที่รับบริการหรือพื้นที่ลูกค้าใช่หรือไม่", "pos": "Owner", "crit": "Picture of Certificate display", "w": 1, "owner": "RSM", "active": true}, {"id": "i14", "no": 14, "kpi": "DASOM", "pillar": "Facility", "en": "Do all work bays meet the minimum dimensions of 4m *6.5m?", "th": "ช่องซ่อม (Work bays) มีขนาดขั้นต่ำ 4 ม. × 6.5 ม. ครบถ้วนหรือไม่", "pos": "Owner", "crit": "Observation by service manager, 'Note Current standards", "w": 1, "owner": "RSM", "active": true}, {"id": "i15", "no": 15, "kpi": "DASOM", "pillar": "Facility", "en": "Is an adequate number of lifts installed?", "th": "จำนวนลิฟต์เพียงพอต่อการใช้งานหรือไม่", "pos": "Owner", "crit": "Picture of lifts", "w": 1, "owner": "RSM", "active": true}, {"id": "i16", "no": 16, "kpi": "DASOM", "pillar": "Facility", "en": "Exhaust & Heating Systems: Confirmed that all required systems are installed and functioning correctly.", "th": "ระบบท่อไอเสียและระบบทำความร้อนติดตั้งและใช้งานได้ถูกต้องหรือไม่", "pos": "Owner", "crit": "Observation by service manager", "w": 1, "owner": "RSM", "active": true}, {"id": "i17", "no": 17, "kpi": "DASOM", "pillar": "Facility", "en": "Are the prices for standard GWM services clearly posted?", "th": "มีการแสดงราคาค่าบริการมาตรฐานของ GWM อย่างชัดเจนหรือไม่", "pos": "Owner", "crit": "Picture of menu price", "w": 1, "owner": "RSM", "active": true}, {"id": "i18", "no": 18, "kpi": "DASOM", "pillar": "Facility", "en": "Are there toilets for customer", "th": "มีห้องน้ำสำหรับลูกค้าชาย–หญิง รวมถึงห้องน้ำผู้พิการ และสะอาดตามมาตรฐานหรือไม่", "pos": "Owner", "crit": "Picture of Toilet", "w": 1, "owner": "RSM", "active": true}, {"id": "i19", "no": 19, "kpi": "DASOM", "pillar": "Service Process", "en": "Does the store offer a courtesy car to customers during vehicle maintenance?", "th": "มีบริการรถสำรองตามมาตรฐานหรือไม่", "pos": "Owner", "crit": "Picture of courtesy car and/or written courtesy car management log", "w": 1, "owner": "RSM", "active": true}, {"id": "i20", "no": 20, "kpi": "DASOM", "pillar": "Service Process", "en": "Does the dealership promote its appointment system through advertising, in-store signage, direct mail and/or other means?", "th": "มีการประชาสัมพันธ์ระบบนัดหมายอย่างต่อเนื่องหรือไม่", "pos": "CRS", "crit": "Written document of promotion execution history", "w": 1, "owner": "RSM", "active": true}, {"id": "i21", "no": 21, "kpi": "DASOM", "pillar": "Service Process", "en": "Does the service advisor check the vehicle's repair history prior to accepting the appointment? Is the VIN verified for any recall information?", "th": "ที่ปรึกษาบริการตรวจสอบประวัติรถและตรวจสอบรีคอลก่อนนัดหมายหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i22", "no": 22, "kpi": "DASOM", "pillar": "Service Process", "en": "Do the personnel answering appointment calls respond politely and take the initiative to state the dealership's name?", "th": "ผู้รับสายนัดหมายตอบอย่างสุภาพและแนะนำชื่อดีลเลอร์หรือไม่", "pos": "CRS", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i23", "no": 23, "kpi": "DASOM", "pillar": "Service Process", "en": "Do the appointment records include relevant information such as vehicle details, customer information, mileage, appointment date and time, and primary fault?", "th": "บันทึกการนัดหมายมีข้อมูลครบถ้วนหรือไม่", "pos": "CRS", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i24", "no": 24, "kpi": "DASOM", "pillar": "Service Process", "en": "Do service advisors take the initiative to acknowledge or greet customers when they arrive at the store?", "th": "ที่ปรึกษาบริการทักทายลูกค้าเชิงรุกเมื่อมาถึงหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i25", "no": 25, "kpi": "DASOM", "pillar": "Service Process", "en": "Do service advisors install seat covers and floor mats to protect the vehicle when it arrives at the store?", "th": "ที่ปรึกษาบริการติดตั้งผ้าคลุมเบาะและอุปกรณ์ป้องกันในรถหรือไม่", "pos": "SA", "crit": "Picture of reception", "w": 1, "owner": "RSM", "active": true}, {"id": "i26", "no": 26, "kpi": "DASOM", "pillar": "Service Process", "en": "Do service advisors identify additional vehicle maintenance needs beyond what the customer has requested during the reception process?", "th": "ที่ปรึกษาบริการตรวจพบงานซ่อมเพิ่มเติมนอกเหนือจากที่ลูกค้าร้องขอหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i27", "no": 27, "kpi": "DASOM", "pillar": "Service Process", "en": "Do service advisors confirm the completion time and note it on the RO?", "th": "ที่ปรึกษาบริการแจ้งเวลารับรถเสร็จและบันทึกในงบแจ้งซ่อมหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i28", "no": 28, "kpi": "DASOM", "pillar": "Service Process", "en": "Is timing equipment provided in the store to measure service job hours, technician working hours, and workshop capacity utilization?", "th": "ศูนย์บริการมีอุปกรณ์จับเวลาการทำงานเพื่อตรวจสอบชั่วโมงงานหรือไม่", "pos": "Foreman", "crit": "Observation by auditor (at least 4 RO)", "w": 1, "owner": "RSM", "active": true}, {"id": "i29", "no": 29, "kpi": "DASOM", "pillar": "Service Process", "en": "Does each line item on every repair order (RO) include a complete record of the issue description, root cause analysis, and corrective action taken?", "th": "ในใบแจ้งซ่อมมีการบันทึกรายการปัญหา สาเหตุ และการแก้ไขครบถ้วนหรือไม่", "pos": "SA", "crit": "Observation by auditor (at least 4 RO)", "w": 1, "owner": "RSM", "active": true}, {"id": "i30", "no": 30, "kpi": "DASOM", "pillar": "Service Process", "en": "Does the dealership have a response policy in place to address unavoidable delays?", "th": "มีนโยบายรับมือกับความล่าช้าที่หลีกเลี่ยงไม่ได้หรือไม่", "pos": "SVM", "crit": "Observation by auditor (at least 4 RO)", "w": 1, "owner": "RSM", "active": true}, {"id": "i31", "no": 31, "kpi": "DASOM", "pillar": "Service Process", "en": "Is the customer's confirmation recorded on the repair order (RO) when additional repair items require their approval?", "th": "มีการบันทึกการยืนยันของลูกค้าในกรณีมีงานซ่อมเพิ่มเติมหรือไม่", "pos": "CRS", "crit": "Observation by auditor (at least 4 RO)", "w": 1, "owner": "RSM", "active": true}, {"id": "i32", "no": 32, "kpi": "DASOM", "pillar": "Service Process", "en": "Are the results of the Multi-Point Inspection (MPI) noted on the copy of the repair order (RO)?", "th": "ผลการตรวจสภาพรถก่อนซ่อม ได้บันทึกลงในใบแจ้งซ่อมหรือไม่", "pos": "SA", "crit": "Observation by auditor (all RO)", "w": 1, "owner": "RSM", "active": true}, {"id": "i33", "no": 33, "kpi": "DASOM", "pillar": "Service Process", "en": "Will the customer's vehicle be cleaned and ready for pickup at the originally notified date and time?", "th": "รถลูกค้าถูกทำความสะอาดและพร้อมส่งมอบตามเวลานัดหมายหรือไม่", "pos": "SA", "crit": "Observation by auditor (at least 4 RO)", "w": 1, "owner": "RSM", "active": true}, {"id": "i34", "no": 34, "kpi": "DASOM", "pillar": "Service Process", "en": "Have the detailed charges, work performed, and next service due date been fully explained to the customer?", "th": "อธิบายรายละเอียดค่าใช้จ่ายและงานที่ดำเนินการแล้วแก่ลูกค้าหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i35", "no": 35, "kpi": "DASOM", "pillar": "Service Process", "en": "If it does not violate local relevant regulations, has the customer's signature been obtained on the repair orders (ROs) for all types of repair projects?", "th": "มีลายเซ็นลูกค้าในใบแจ้งซ่อมทุกประเภทหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i36", "no": 36, "kpi": "DASOM", "pillar": "Service Process", "en": "Is the opportunity to show the replaced old parts provided to all customers?", "th": "เสนอให้ลูกค้าเห็นอะไหล่เก่าที่ถอดออกหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i37", "no": 37, "kpi": "DASOM", "pillar": "Service Process", "en": "Are all protective items such as seat covers and floor mats removed from the vehicle during delivery?", "th": "ถอดอุปกรณ์ป้องกันทั้งหมดออกจากรถก่อนส่งมอบหรือไม่", "pos": "SA", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i38", "no": 38, "kpi": "DASOM", "pillar": "Service Process", "en": "Has the dealership established a post-service follow-up system to ensure that customers are called within 72 hours after vehicle pickup?", "th": "มีระบบติดตามผลหลังบริการภายใน 3 วันหรือไม่", "pos": "CRS", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i39", "no": 39, "kpi": "DASOM", "pillar": "Service Operation", "en": "Has the dealer established and managed an annual business plan?", "th": "มีแผนธุรกิจประจำปี ตัวชี้วัดผลประกอบการและเป้าหมายหรือไม่", "pos": "SVM", "crit": "Written annual business plan", "w": 1, "owner": "RSM", "active": true}, {"id": "i40", "no": 40, "kpi": "DASOM", "pillar": "Service Operation", "en": "Are repeat repairs identified and managed accordingly?", "th": "มีการบันทึกและบริหารจัดการงานซ่อมซ้ำหรือไม่", "pos": "SVM", "crit": "Repeat repair order management log", "w": 1, "owner": "RSM", "active": true}, {"id": "i41", "no": 41, "kpi": "DASOM", "pillar": "Service Operation", "en": "Are warranty repair projects subject to standardized management?", "th": "มีการจัดการงานซ่อมตามเงื่อนไขการรับประกันอย่างเป็นระบบหรือไม่", "pos": "Warranty", "crit": "Warranty repair order management log", "w": 1, "owner": "RSM", "active": true}, {"id": "i42", "no": 42, "kpi": "DASOM", "pillar": "Service Operation", "en": "Are GWM's after-sales activities planned after the service programs are launched?", "th": "มีกิจกรรมหลังการขายตามที่กำหนดหรือไม่", "pos": "SVM", "crit": "Written program execution log", "w": 1, "owner": "RSM", "active": true}, {"id": "i43", "no": 43, "kpi": "DASOM", "pillar": "Service Operation", "en": "Is the workshop equipped with internet access with restricted permissions for technicians to use in their work?", "th": "มีอินเทอร์เน็ตเพียงพอให้เจ้าหน้าที่ช่างใช้งานหรือไม่", "pos": "SVM", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i44", "no": 44, "kpi": "DASOM", "pillar": "Service Operation", "en": "Is the latest workshop manual for current GWM vehicle models available in paper or electronic format for technicians to consult and use?", "th": "มีคู่มือซ่อมรุ่นล่าสุดในรูปแบบเอกสารหรือดิจิทัลหรือไม่", "pos": "SVM", "crit": "Picture of latest workshop manuals", "w": 1, "owner": "RSM", "active": true}, {"id": "i45", "no": 45, "kpi": "DASOM", "pillar": "Service Operation", "en": "Are the special service tools (SSTs) displayed on SST stands or in tool boxes equipped with shadowgraphs or cutouts?", "th": "เครื่องมือ SST ถูกจัดเก็บอย่างเป็นระเบียบหรือไม่", "pos": "Foreman", "crit": "Picture of service tools display", "w": 1, "owner": "RSM", "active": true}, {"id": "i46", "no": 46, "kpi": "DASOM", "pillar": "Service Operation", "en": "Do the technicians have their own basic tools that are adequate for vehicle maintenance and repair work?", "th": "ช่างเทคนิคแต่ละคนมีเครื่องมือพื้นฐานครบตามมาตรฐานหรือไม่", "pos": "Technic", "crit": "Observation by auditor", "w": 1, "owner": "RSM", "active": true}, {"id": "i47", "no": 47, "kpi": "DASOM", "pillar": "Service Operation", "en": "Do all Service personnel receive Technical Service Bulletins?", "th": "พนักงานได้รับ Technical Service Bulletins ครบถ้วนหรือไม่", "pos": "Foreman", "crit": "Picture of Technical Service Bulletins display", "w": 1, "owner": "RSM", "active": true}, {"id": "i48", "no": 48, "kpi": "DASOM", "pillar": "Service Operation", "en": "Is the latest WPPM Manual provided to the Service team? Additionally, are they familiar with how to locate and use it?", "th": "ทีมบริการมีคู่มือ WPPM และรู้วิธีใช้งานหรือไม่", "pos": "SVM", "crit": "Observation by service manager", "w": 1, "owner": "RSM", "active": true}, {"id": "i49", "no": 49, "kpi": "DASOM", "pillar": "Service Operation", "en": "To ensure compliance, please confirm: are all warranty, campaign, or recall replacement parts stored in a designated secure area for a minimum of 90 days, and does this practice adhere to all local waste management regulations?", "th": "มีการจัดเก็บอะไหล่เพียงพอ โดยดูจากมูลค่าอะไหล่คงคลังไม่น้อยกว่า 0.5 เท่าของยอดขายเฉลี่ยต่อเดือน", "pos": "Part", "crit": "More than 4 defective parts among 5 randomized requests by service manager", "w": 1, "owner": "Spare part", "active": true}, {"id": "i50", "no": 50, "kpi": "DASOM", "pillar": "Service Operation", "en": "Is the inventory of all parts under proper management?", "th": "การจัดการสต็อกอะไหล่เป็นระบบครบตามข้อกำหนดหรือไม่", "pos": "Part", "crit": "Picture of storage shelves", "w": 1, "owner": "Spare part", "active": true}, {"id": "i51", "no": 51, "kpi": "DASOM", "pillar": "Service Operation", "en": "Does the dealer have a personnel management plan in place?", "th": "มีแผนบริหารบุคลากรตามผลสำเร็จของงานหรือไม่", "pos": "SVM", "crit": "Refer to Table1", "w": 1, "owner": "RSM", "active": true}, {"id": "i52", "no": 52, "kpi": "DASOM", "pillar": "Customer Care", "en": "Is the vehicle delivery process following GWM standards?", "th": "ขั้นตอนส่งมอบรถเป็นไปตามมาตรฐาน GWM หรือไม่", "pos": "SVM", "crit": "Observation by service manager", "w": 1, "owner": "CRM", "active": true}, {"id": "i53", "no": 53, "kpi": "DASOM", "pillar": "Customer Care", "en": "Are customer satisfaction surveys conducted regularly?", "th": "มีการสำรวจความพึงพอใจลูกค้าและบริหารจัดการข้อร้องเรียนหรือไม่", "pos": "SVM", "crit": "Customer Satisfaction Survey management log", "w": 1, "owner": "CRM", "active": true}, {"id": "i54", "no": 54, "kpi": "DASOM", "pillar": "Training", "en": "Training Participation: Confirm that all dealer service staff participate in the required training programs.", "th": "พนักงานบริการทุกคนเข้าร่วมการฝึกอบรมตามที่กำหนดหรือไม่", "pos": "SVM", "crit": "Mandatory training history records", "w": 1, "owner": "RSM", "active": true}, {"id": "i55", "no": 55, "kpi": "DASOM", "pillar": "Training", "en": "Technician Certification: Confirmed that at least half of the technical staff are certified by GWM.", "th": "ช่างเทคนิคผ่านการอบรมตามมาตรฐาน GWM หรือไม่", "pos": "Technic", "crit": "Written document of GWM certification", "w": 1, "owner": "RSM", "active": true}, {"id": "i56", "no": 56, "kpi": "DASOM", "pillar": "Training", "en": "Service Advisors: Confirmed that at least half of the technical staff are certified by GWM.", "th": "ที่ปรึกษาบริการผ่านการอบรมตามมาตรฐาน GWM หรือไม่", "pos": "SA", "crit": "Written document of GWM certification", "w": 1, "owner": "RSM", "active": true}, {"id": "i57", "no": 57, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Service Managers (SVM) per standard; SVMs with over 3 months' tenure have passed the Service Manager Certified training and GWM assessment", "th": "มีจำนวนผู้จัดการศูนย์บริการ (SVM)  เพียงพอต่อการทำงาน ตามข้อกำหนดมาตรฐาน และผู้จัดการศูนย์บริการที่มีอายุงานเกิน 3 เดือนต้องผ่านการอบรม Service Manager Certificated โดยผ่านเกณฑ์ประเมิณตามที่ GWM กำหนด", "pos": "SVM", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i58", "no": 58, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Service Advisors (SA) per standard; SAs with over 3 months' tenure have passed the basic Service Advisor training and GWM assessment", "th": "มีจำนวนที่ปรึกษาด้านบริการ (SA) เพียงพอต่อการทำงานตามข้อกำหนดมาตรฐาน และที่ปรึกษาด้านบริการที่มีอายุงานเกิน 3 เดือนต้องผ่านการอบรม ที่ปรึกษาด้านบริการขั้นพื้นฐาน โดยผ่านเกณฑ์ประเมิณตามที่ GWM กำหนด", "pos": "SA", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i59", "no": 59, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Foremen (FM) per standard; Foremen with over 6 months' tenure have completed the full L2 technician training and passed the GWM assessment", "th": "มีจำนวนหัวหน้าช่าง (FM) เพียงพอต่อการทำงาน ตามข้อกำหนดมาตรฐานและหัวหน้าช่างที่มีอายุงานเกิน 6เดือน ต้องผ่านการอบรมช่างระดับ L2 ทั้งคอร์สอบรม โดยผ่านเกณฑ์ประเมิณตามที่ GWM กำหนด", "pos": "Foreman", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i60", "no": 60, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Technicians (TE) per standard; all technicians with over 3 months' tenure have passed L1 training, and at least 40% of technicians have passed L2 training per GWM assessment", "th": "มีจำนวนช่างเทคนิค (TE)  เพียงพอต่อการทำงาน ตามข้อกำหนดมาตรฐาน และช่างที่มีอายุงานเกิน 3 เดือน ต้องผ่านการอบรมช่างระดับ L1 ทุกคนและ ต้องผ่านการอบรมช่างระดับ L2 ≥ 40% ของจำนวนช่าง โดยผ่านเกณฑ์ประเมิณตามที่ GWM กำหนด", "pos": "Technic", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i61", "no": 61, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Customer Relations Staff (CRS) per standard; CRS with over 3 months' tenure have passed the basic training and GWM assessment", "th": "มีจำนวนเจ้าหน้าที่ลูกค้าสัมพันธ์ฝ่ายบริการ (CRS)  เพียงพอต่อการทำงาน ตามข้อกำหนดมาตรฐาน  และเจ้าหน้าที่ลูกค้าสัมพันธ์ที่มีอายุงานเกิน 3 เดือนต้องผ่านการอบรมขั้นพื้นฐาน โดยผ่านเกณฑ์ประเมิณตามที่ GWM กำหนด", "pos": "CRS", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i62", "no": 62, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Parts Staff (PS) per standard; parts staff with over 3 months' tenure have passed GCIP and Parts Catalog (EPC) training by the Parts department and the GWM assessment", "th": "มีจำนวนเจ้าหน้าที่อะไหล่ (PS) เพียงพอต่อการทำงาน ตามข้อกำหนดมาตรฐาน และเจ้าหน้าที่อะไหล่ที่มีอายุงานเกิน 3 เดือน ต้องผ่านการอบรมการใช้งาน GCIP, Parts Catalog (EPC) โดยแผนกอะไหล่ และผ่านเกณฑ์ประเมิณตามที่ GWM กำหนด", "pos": "Part", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i63", "no": 63, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Warranty Staff (WAS) per standard; warranty staff with over 3 months' tenure have passed warranty training by the Warranty department and the GWM assessment", "th": "มีจำนวนเจ้าหน้าที่งานรับประกันคุณภาพ (WAS) เพียงพอต่อการทำงาน ตามข้อกำหนดมาตรฐาน และเจ้าหน้าที่งานรับประกันคุณภาพที่มีอายุงานเกิน 3 เดือน ต้องผ่านการอบรมงานรับประกันคุณภาพ โดยแผนก Warranty และผ่านเกณฑ์ประเมิณตามที่ GWM กำหนด", "pos": "Warranty", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i64", "no": 64, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient car wash staff as required by GWM", "th": "มีจำนวนพนักงานล้างรถเพียงพอ ตามที่ GWM กำหนด", "pos": "SVM", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i65", "no": 65, "kpi": "Commission", "pillar": "MRO", "en": "Sufficient Cashier staff (CASH) per standard", "th": "มีจำนวนเจ้าหน้าที่การเงิน (CASH) เพียงพอต่อการทำงาน ตามข้อกำหนดมาตรฐาน", "pos": "SVM", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i66", "no": 66, "kpi": "Commission", "pillar": "Tooling", "en": "Standard tools are controlled and procured completely as required", "th": "ควบคุม และจัดหา เครื่องมือมาตรฐานตามกำหนดให้ครบถ้วน", "pos": "SVM", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i67", "no": 67, "kpi": "Commission", "pillar": "Tooling", "en": "Workshop tools are complete per the standard tool list, checked and ready to use", "th": "มีเครื่องมือประจำศูนย์บริการ ครบตามรายการเครื่องมือมาตรฐาน และตรวจสอบให้ครบถ้วน อยู่ในสถานะพร้อมใช้งาน", "pos": "SVM", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i68", "no": 68, "kpi": "Commission", "pillar": "Tooling", "en": "Model-specific special tools are complete per the standard tool list, checked and ready to use", "th": "มีเครื่องมือพิเศษตามรุ่นรถ ครบตามรายการเครื่องมือมาตรฐาน และตรวจสอบให้ครบถ้วน อยู่ในสถานะพร้อมใช้งาน", "pos": "SVM", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i69", "no": 69, "kpi": "Commission", "pillar": "Tooling", "en": "Mobile Service vehicle tools are complete per the standard tool list, checked and ready to use", "th": "มีเครื่องมือประจำรถ Mobile Service ครบตามรายการเครื่องมือมาตรฐาน และตรวจสอบให้ครบถ้วน อยู่ในสถานะพร้อมใช้งาน", "pos": "SVM", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i70", "no": 70, "kpi": "Commission", "pillar": "Tooling", "en": "Each technician's personal tool set is complete per the standard tool list, checked and ready to use", "th": "มีเครื่องมือประจำตัวช่างแต่ละคน ครบตามรายการเครื่องมือมาตรฐาน และตรวจสอบให้ครบถ้วน อยู่ในสถานะพร้อมใช้งาน", "pos": "SVM", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i71", "no": 71, "kpi": "Commission", "pillar": "Part management", "en": "Safety stock of fast-moving parts covers at least 1 month, based on the last 3 months of sales history", "th": "มีปริมาณ Safety Stock ของอะไหล่ Fast Moving ในคลังสินค้าอย่างน้อย 1 เดือน โดยคิดจากประวัติการขายต่อเนื่อง 3 เดือนย้อนหลัง", "pos": "Part", "crit": "", "w": 1, "owner": "Spare part", "active": true}, {"id": "i72", "no": 72, "kpi": "Commission", "pillar": "Mobile & Courtesy car", "en": "Mobile service and courtesy cars are available", "th": "มีรถ Mobile Service & Courtesy car", "pos": "SVM", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i73", "no": 73, "kpi": "CSI", "pillar": "CSI Q1", "en": "CSI Q1 — sub-item 1", "th": "Q1. ความสะดวกในการนัดหมายนำรถเข้ารับบริการ (ข้อย่อย 1)", "pos": "CRS", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i74", "no": 74, "kpi": "CSI", "pillar": "CSI Q1", "en": "CSI Q1 — sub-item 2", "th": "Q1. ความสะดวกในการนัดหมายนำรถเข้ารับบริการ (ข้อย่อย 2)", "pos": "CRS", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i75", "no": 75, "kpi": "CSI", "pillar": "CSI Q1", "en": "CSI Q1 — sub-item 3", "th": "Q1. ความสะดวกในการนัดหมายนำรถเข้ารับบริการ (ข้อย่อย 3)", "pos": "CRS", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i76", "no": 76, "kpi": "CSI", "pillar": "CSI Q2", "en": "CSI Q2 — sub-item 1", "th": "Q2.ความรู้ความสามารถของที่ปรึกษางานบริการในการสรุปงานบริการตามที่ลูกค้าแจ้งซ่อมอย่างครบถ้วน (ข้อย่อย 1)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i77", "no": 77, "kpi": "CSI", "pillar": "CSI Q2", "en": "CSI Q2 — sub-item 2", "th": "Q2.ความรู้ความสามารถของที่ปรึกษางานบริการในการสรุปงานบริการตามที่ลูกค้าแจ้งซ่อมอย่างครบถ้วน (ข้อย่อย 2)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i78", "no": 78, "kpi": "CSI", "pillar": "CSI Q2", "en": "CSI Q2 — sub-item 3", "th": "Q2.ความรู้ความสามารถของที่ปรึกษางานบริการในการสรุปงานบริการตามที่ลูกค้าแจ้งซ่อมอย่างครบถ้วน (ข้อย่อย 3)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i79", "no": 79, "kpi": "CSI", "pillar": "CSI Q3", "en": "CSI Q3 — sub-item 1", "th": "Q3. งานเช็กระยะหรืองานซ่อมตามที่ท่านแจ้งได้รับการแก้ไขเรียบร้อยภายในครั้งแรก (ข้อย่อย 1)", "pos": "Foreman", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i80", "no": 80, "kpi": "CSI", "pillar": "CSI Q3", "en": "CSI Q3 — sub-item 2", "th": "Q3. งานเช็กระยะหรืองานซ่อมตามที่ท่านแจ้งได้รับการแก้ไขเรียบร้อยภายในครั้งแรก (ข้อย่อย 2)", "pos": "Foreman", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i81", "no": 81, "kpi": "CSI", "pillar": "CSI Q3", "en": "CSI Q3 — sub-item 3", "th": "Q3. งานเช็กระยะหรืองานซ่อมตามที่ท่านแจ้งได้รับการแก้ไขเรียบร้อยภายในครั้งแรก (ข้อย่อย 3)", "pos": "Foreman", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i82", "no": 82, "kpi": "CSI", "pillar": "CSI Q4", "en": "CSI Q4 — sub-item 1", "th": "Q4. ความพึงพอใจต่อการส่งมอบรถคืนตรงตามเวลาที่กำหนด (ข้อย่อย 1)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i83", "no": 83, "kpi": "CSI", "pillar": "CSI Q4", "en": "CSI Q4 — sub-item 2", "th": "Q4. ความพึงพอใจต่อการส่งมอบรถคืนตรงตามเวลาที่กำหนด (ข้อย่อย 2)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i84", "no": 84, "kpi": "CSI", "pillar": "CSI Q4", "en": "CSI Q4 — sub-item 3", "th": "Q4. ความพึงพอใจต่อการส่งมอบรถคืนตรงตามเวลาที่กำหนด (ข้อย่อย 3)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i85", "no": 85, "kpi": "CSI", "pillar": "CSI Q5", "en": "CSI Q5 — sub-item 1", "th": "Q5. ความพึงพอใจต่อความสะอาดของรถยนต์หลังจากรับรถคืนเพียงใด (ข้อย่อย 1)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i86", "no": 86, "kpi": "CSI", "pillar": "CSI Q5", "en": "CSI Q5 — sub-item 2", "th": "Q5. ความพึงพอใจต่อความสะอาดของรถยนต์หลังจากรับรถคืนเพียงใด (ข้อย่อย 2)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i87", "no": 87, "kpi": "CSI", "pillar": "CSI Q5", "en": "CSI Q5 — sub-item 3", "th": "Q5. ความพึงพอใจต่อความสะอาดของรถยนต์หลังจากรับรถคืนเพียงใด (ข้อย่อย 3)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i88", "no": 88, "kpi": "CSI", "pillar": "CSI Q6", "en": "CSI Q6 — sub-item 1", "th": "Q6. ความคุ้มค่าของค่าซ่อมต่องานบริการที่ได้รับ (ข้อย่อย 1)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i89", "no": 89, "kpi": "CSI", "pillar": "CSI Q6", "en": "CSI Q6 — sub-item 2", "th": "Q6. ความคุ้มค่าของค่าซ่อมต่องานบริการที่ได้รับ (ข้อย่อย 2)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i90", "no": 90, "kpi": "CSI", "pillar": "CSI Q6", "en": "CSI Q6 — sub-item 3", "th": "Q6. ความคุ้มค่าของค่าซ่อมต่องานบริการที่ได้รับ (ข้อย่อย 3)", "pos": "SA", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i91", "no": 91, "kpi": "CSI", "pillar": "CSI Q7", "en": "CSI Q7 — sub-item 1", "th": "Q7. ท่านพึงพอใจกับทัศนคติและการให้บริการของพนักงานที่เกี่ยวข้องเพียงใด (ข้อย่อย 1)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i92", "no": 92, "kpi": "CSI", "pillar": "CSI Q7", "en": "CSI Q7 — sub-item 2", "th": "Q7. ท่านพึงพอใจกับทัศนคติและการให้บริการของพนักงานที่เกี่ยวข้องเพียงใด (ข้อย่อย 2)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i93", "no": 93, "kpi": "CSI", "pillar": "CSI Q7", "en": "CSI Q7 — sub-item 3", "th": "Q7. ท่านพึงพอใจกับทัศนคติและการให้บริการของพนักงานที่เกี่ยวข้องเพียงใด (ข้อย่อย 3)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i94", "no": 94, "kpi": "CSI", "pillar": "CSI Q8", "en": "CSI Q8 — sub-item 1", "th": "Q8. ความพึงพอใจโดยรวมในการนำรถเข้ารับบริการครั้งนี้ (ข้อย่อย 1)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i95", "no": 95, "kpi": "CSI", "pillar": "CSI Q8", "en": "CSI Q8 — sub-item 2", "th": "Q8. ความพึงพอใจโดยรวมในการนำรถเข้ารับบริการครั้งนี้ (ข้อย่อย 2)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i96", "no": 96, "kpi": "CSI", "pillar": "CSI Q8", "en": "CSI Q8 — sub-item 3", "th": "Q8. ความพึงพอใจโดยรวมในการนำรถเข้ารับบริการครั้งนี้ (ข้อย่อย 3)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i97", "no": 97, "kpi": "CSI", "pillar": "CSI Q9", "en": "CSI Q9 — sub-item 1", "th": "Q9. ท่านจะแนะนำศูนย์บริการแห่งนี้ให้กับคนรู้จักของท่านในระดับใด (ข้อย่อย 1)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i98", "no": 98, "kpi": "CSI", "pillar": "CSI Q9", "en": "CSI Q9 — sub-item 2", "th": "Q9. ท่านจะแนะนำศูนย์บริการแห่งนี้ให้กับคนรู้จักของท่านในระดับใด (ข้อย่อย 2)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i99", "no": 99, "kpi": "CSI", "pillar": "CSI Q9", "en": "CSI Q9 — sub-item 3", "th": "Q9. ท่านจะแนะนำศูนย์บริการแห่งนี้ให้กับคนรู้จักของท่านในระดับใด (ข้อย่อย 3)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i100", "no": 100, "kpi": "All Department", "pillar": "Technic", "en": "Technic item 1 (to be defined)", "th": "Technic ข้อ 1 (รอกำหนดหัวข้อ)", "pos": "Foreman", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i101", "no": 101, "kpi": "All Department", "pillar": "Technic", "en": "Technic item 2 (to be defined)", "th": "Technic ข้อ 2 (รอกำหนดหัวข้อ)", "pos": "Foreman", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i102", "no": 102, "kpi": "All Department", "pillar": "Technic", "en": "Technic item 3 (to be defined)", "th": "Technic ข้อ 3 (รอกำหนดหัวข้อ)", "pos": "Foreman", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i103", "no": 103, "kpi": "All Department", "pillar": "Technic", "en": "Technic item 4 (to be defined)", "th": "Technic ข้อ 4 (รอกำหนดหัวข้อ)", "pos": "Foreman", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i104", "no": 104, "kpi": "All Department", "pillar": "Technic", "en": "Technic item 5 (to be defined)", "th": "Technic ข้อ 5 (รอกำหนดหัวข้อ)", "pos": "Foreman", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i105", "no": 105, "kpi": "All Department", "pillar": "Warranty", "en": "Warranty item 1 (to be defined)", "th": "Warranty ข้อ 1 (รอกำหนดหัวข้อ)", "pos": "Warranty", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i106", "no": 106, "kpi": "All Department", "pillar": "Warranty", "en": "Warranty item 2 (to be defined)", "th": "Warranty ข้อ 2 (รอกำหนดหัวข้อ)", "pos": "Warranty", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i107", "no": 107, "kpi": "All Department", "pillar": "Warranty", "en": "Warranty item 3 (to be defined)", "th": "Warranty ข้อ 3 (รอกำหนดหัวข้อ)", "pos": "Warranty", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i108", "no": 108, "kpi": "All Department", "pillar": "Warranty", "en": "Warranty item 4 (to be defined)", "th": "Warranty ข้อ 4 (รอกำหนดหัวข้อ)", "pos": "Warranty", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i109", "no": 109, "kpi": "All Department", "pillar": "Warranty", "en": "Warranty item 5 (to be defined)", "th": "Warranty ข้อ 5 (รอกำหนดหัวข้อ)", "pos": "Warranty", "crit": "", "w": 1, "owner": "Technical", "active": true}, {"id": "i110", "no": 110, "kpi": "All Department", "pillar": "CRM", "en": "CRM item 1 (to be defined)", "th": "CRM ข้อ 1 (รอกำหนดหัวข้อ)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i111", "no": 111, "kpi": "All Department", "pillar": "CRM", "en": "CRM item 2 (to be defined)", "th": "CRM ข้อ 2 (รอกำหนดหัวข้อ)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i112", "no": 112, "kpi": "All Department", "pillar": "CRM", "en": "CRM item 3 (to be defined)", "th": "CRM ข้อ 3 (รอกำหนดหัวข้อ)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i113", "no": 113, "kpi": "All Department", "pillar": "CRM", "en": "CRM item 4 (to be defined)", "th": "CRM ข้อ 4 (รอกำหนดหัวข้อ)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i114", "no": 114, "kpi": "All Department", "pillar": "CRM", "en": "CRM item 5 (to be defined)", "th": "CRM ข้อ 5 (รอกำหนดหัวข้อ)", "pos": "SVM", "crit": "", "w": 1, "owner": "CRM", "active": true}, {"id": "i115", "no": 115, "kpi": "All Department", "pillar": "Spare part", "en": "Spare part item 1 (to be defined)", "th": "Spare part ข้อ 1 (รอกำหนดหัวข้อ)", "pos": "Part", "crit": "", "w": 1, "owner": "Spare part", "active": true}, {"id": "i116", "no": 116, "kpi": "All Department", "pillar": "Spare part", "en": "Spare part item 2 (to be defined)", "th": "Spare part ข้อ 2 (รอกำหนดหัวข้อ)", "pos": "Part", "crit": "", "w": 1, "owner": "Spare part", "active": true}, {"id": "i117", "no": 117, "kpi": "All Department", "pillar": "Spare part", "en": "Spare part item 3 (to be defined)", "th": "Spare part ข้อ 3 (รอกำหนดหัวข้อ)", "pos": "Part", "crit": "", "w": 1, "owner": "Spare part", "active": true}, {"id": "i118", "no": 118, "kpi": "All Department", "pillar": "Spare part", "en": "Spare part item 4 (to be defined)", "th": "Spare part ข้อ 4 (รอกำหนดหัวข้อ)", "pos": "Part", "crit": "", "w": 1, "owner": "Spare part", "active": true}, {"id": "i119", "no": 119, "kpi": "All Department", "pillar": "Spare part", "en": "Spare part item 5 (to be defined)", "th": "Spare part ข้อ 5 (รอกำหนดหัวข้อ)", "pos": "Part", "crit": "", "w": 1, "owner": "Spare part", "active": true}, {"id": "i120", "no": 120, "kpi": "Other", "pillar": "Other", "en": "Other item 1 (to be defined)", "th": "Other ข้อ 1 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i121", "no": 121, "kpi": "Other", "pillar": "Other", "en": "Other item 2 (to be defined)", "th": "Other ข้อ 2 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i122", "no": 122, "kpi": "Other", "pillar": "Other", "en": "Other item 3 (to be defined)", "th": "Other ข้อ 3 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i123", "no": 123, "kpi": "Other", "pillar": "Other", "en": "Other item 4 (to be defined)", "th": "Other ข้อ 4 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i124", "no": 124, "kpi": "Other", "pillar": "Other", "en": "Other item 5 (to be defined)", "th": "Other ข้อ 5 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i125", "no": 125, "kpi": "Other", "pillar": "Other", "en": "Other item 6 (to be defined)", "th": "Other ข้อ 6 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i126", "no": 126, "kpi": "Other", "pillar": "Other", "en": "Other item 7 (to be defined)", "th": "Other ข้อ 7 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i127", "no": 127, "kpi": "Other", "pillar": "Other", "en": "Other item 8 (to be defined)", "th": "Other ข้อ 8 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i128", "no": 128, "kpi": "Other", "pillar": "Other", "en": "Other item 9 (to be defined)", "th": "Other ข้อ 9 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i129", "no": 129, "kpi": "Other", "pillar": "Other", "en": "Other item 10 (to be defined)", "th": "Other ข้อ 10 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}, {"id": "i130", "no": 130, "kpi": "Other", "pillar": "Other", "en": "Other item 11 (to be defined)", "th": "Other ข้อ 11 (รอกำหนดหัวข้อ)", "pos": "", "crit": "", "w": 1, "owner": "RSM", "active": true}]</script>
+<script id="seed-dealers" type="application/json">[{"code":"40000006","name":"GWM Charansanitwong","region":"BKK&MET","rsm":"Natchanon"},{"code":"40000007","name":"GWM PAG Udomsuk","region":"BKK&MET","rsm":"Chanrob"},{"code":"41000022","name":"GWM P and Y Sukhothai","region":"North","rsm":"Natthaphol"},{"code":"41000007","name":"GWM Anuphas Phuket","region":"South","rsm":"Natchanon"},{"code":"41000008","name":"GWM Amorn Ratchada","region":"BKK&MET","rsm":"Chanrob"},{"code":"41000009","name":"GWM Ek Rayong","region":"Easten","rsm":"Chanrob"},{"code":"41000012","name":"GWM CCC Auto Ubonratchathani","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000013","name":"GWM Great One Auto Chaengwattana","region":"BKK&MET","rsm":"Chanrob"},{"code":"41000014","name":"GWM Eaksaha Korat","region":"Northeast","rsm":"Chanrob"},{"code":"41000015","name":"GWM V Ultimatecar Bang Bua Thong","region":"BKK&MET","rsm":"Kiattikhun"},{"code":"41000016","name":"GWM Prestige Pathumthani","region":"BKK&MET","rsm":"Kiattikhun"},{"code":"41000017","name":"GWM APM Ayutthaya","region":"Central","rsm":"Natthaphol"},{"code":"41000018","name":"GWM Chookiat Krabi","region":"South","rsm":"Natchanon"},{"code":"41000020","name":"GWM Ch.Erawan Ratchaburi","region":"Central","rsm":"Natthaphol"},{"code":"41000059","name":"GWM Maverick Auto Ramkhamhaeng","region":"BKK&MET","rsm":"Natthaphol"},{"code":"41000023","name":"GWM Intertrade Singburi","region":"Central","rsm":"Pongsakorn"},{"code":"41000025","name":"GWM A S Surin","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000026","name":"GWM Chookiat Hatyai","region":"South","rsm":"Natchanon"},{"code":"41000053","name":"GWM CCC Auto Lampang","region":"North","rsm":"Natthaphol"},{"code":"41000028","name":"GWM Pattanachaiyon Loei","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000029","name":"GWM Angelway Chiangrai","region":"North","rsm":"Natthaphol"},{"code":"41000030","name":"GWM Ch.Erawan Kanchanaburi","region":"Central","rsm":"Natthaphol"},{"code":"41000031","name":"GWM PAG Saraburi","region":"Central","rsm":"Chanrob"},{"code":"41000032","name":"GWM CCC Auto Roiet","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000033","name":"GWM Tara Huahin","region":"South","rsm":"Natchanon"},{"code":"41000035","name":"GWM Chookiat Nakhon Si Thammarat","region":"South","rsm":"Natchanon"},{"code":"41000036","name":"GWM Angelway Phayao","region":"North","rsm":"Natthaphol"},{"code":"41000037","name":"GWM Pijitphet Sakonnakhon","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000038","name":"GWM Pijitphet Mukdahan","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000039","name":"GWM Ek Chanthaburi","region":"Easten","rsm":"Chanrob"},{"code":"41000040","name":"GWM Ch.Erawan Suphanburi","region":"Central","rsm":"Natthaphol"},{"code":"41000041","name":"GWM Thairungruang Lopburi","region":"Central","rsm":"Kiattikhun"},{"code":"41000042","name":"GWM Eaksaha Plus Buriram","region":"Northeast","rsm":"Chanrob"},{"code":"41000044","name":"GWM Finn EV Nong Bua Lamphu","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000052","name":"GWM M1X Phitsanulok","region":"North","rsm":"Natthaphol"},{"code":"41000046","name":"GWM BIG AUTO Sisaket","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000047","name":"GWM Sitthiphan Phetchaburi","region":"Central","rsm":"Natchanon"},{"code":"41000062","name":"GWM Startrek Suanluang","region":"BKK&MET","rsm":"Natthaphol"},{"code":"41000050","name":"GWM Iconic Ramintra","region":"BKK&MET","rsm":"Chanrob"},{"code":"41000051","name":"GWM Motor Mall Rama 2","region":"BKK&MET","rsm":"Natchanon"},{"code":"41000049","name":"GWM M1X Maesod","region":"North","rsm":"Natthaphol"},{"code":"41000005","name":"GWM CCC Auto Chiangmai","region":"North","rsm":"Natthaphol"},{"code":"41000054","name":"GWM Prestige Thanyaburi","region":"BKK&MET","rsm":"Kiattikhun"},{"code":"41000043","name":"GWM KT Suratthani","region":"South","rsm":"Natchanon"},{"code":"41000055","name":"GWM First Class Motor Chachoengsao","region":"Easten","rsm":"Chanrob"},{"code":"41000056","name":"GWM Origin Chumphon","region":"South","rsm":"Natchanon"},{"code":"41000057","name":"GWM Suvarnabhumi Ladkrabang","region":"BKK&MET","rsm":"Natthaphol"},{"code":"41000058","name":"GWM PAG Nakhonsawan","region":"North","rsm":"Chanrob"},{"code":"41000063","name":"GWM Premier Srinakarin","region":"BKK&MET","rsm":"Natthaphol"},{"code":"41000060","name":"GWM Nava Auto Navanakorn","region":"BKK&MET","rsm":"Natchanon"},{"code":"41000061","name":"GWM 168 Kanchanaphisek","region":"BKK&MET","rsm":"Natchanon"},{"code":"41000027","name":"GWM One Theparak","region":"BKK&MET","rsm":"Natthaphol"},{"code":"41000088","name":"GWM CCC Auto Chiangmai Maerim","region":"North","rsm":"Natthaphol"},{"code":"41000064","name":"GWM Ch.Erawan Nakhonpathom","region":"Central","rsm":"Natthaphol"},{"code":"41000066","name":"GWM Charoen Auto House Chaiyaphum","region":"Northeast","rsm":"Chanrob"},{"code":"41000068","name":"GWM Areemit Mahasarakham","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000069","name":"GWM CCC Auto Vacharaphol","region":"BKK&MET","rsm":"Chanrob"},{"code":"41000071","name":"GWM Tongcharoen Samutsakhon","region":"Central","rsm":"Natchanon"},{"code":"41000072","name":"GWM Life Nonthaburi","region":"BKK&MET","rsm":"Kiattikhun"},{"code":"41000074","name":"GWM Eaksaha Phahonyothin KM.25","region":"BKK&MET","rsm":"Chanrob"},{"code":"41000075","name":"GWM Anuphas Phuket Kathu","region":"South","rsm":"Natchanon"},{"code":"41000076","name":"GWM Ek Ari","region":"BKK&MET","rsm":"Kiattikhun"},{"code":"41000078","name":"GWM Bangkok Chan Road","region":"BKK&MET","rsm":"Natchanon"},{"code":"41000079","name":"GWM YAS YALA","region":"South","rsm":"Natchanon"},{"code":"41000082","name":"GWM Teeka Udonthani","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000084","name":"GWM Karman Wongsawang","region":"BKK&MET","rsm":"Kiattikhun"},{"code":"41000085","name":"GWM Ek Rayong Pluakdaeng","region":"Central","rsm":"Chanrob"},{"code":"41000086","name":"GWM Chookiat Songkhla","region":"South","rsm":"Natchanon"},{"code":"41000045","name":"GWM MM Lamphun","region":"North","rsm":"Natthaphol"},{"code":"41000090","name":"GWM Sahachai EV Plus Khonkaen","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000091","name":"GWM Ek Chonburi","region":"Easten","rsm":"Chanrob"},{"code":"41000092","name":"GWM Ek Pattaya","region":"Easten","rsm":"Chanrob"},{"code":"41000093","name":"GWM A.N.N. Pattani","region":"South","rsm":"Natchanon"},{"code":"41000094","name":"GWM Mundee Kalasin","region":"Northeast","rsm":"Kiattikhun"},{"code":"41000095","name":"GWM AAG Rangsit","region":"BKK&MET","rsm":"Natthaphol"},{"code":"41000104","name":"GWM E.V.S Plus Nonthaburi","region":"BKK&MET","rsm":"Kiattikhun"}]</script>
+<script>
+/* ============ data layer ============ */
+const SEED_ITEMS=JSON.parse(document.getElementById('seed-items').textContent);
+const SEED_DEALERS=JSON.parse(document.getElementById('seed-dealers').textContent);
+const POSITIONS=['Owner','SVM','SA','Foreman','Technic','CRS','Part','Warranty'];
+const DEF_PASS={rsm:'rsm123',gwm:'nonrsm',partner:'ps123',admin:'admin2027'};
+const PASS=()=>Object.assign({},DEF_PASS,DB.pass||{});
+/* storage: whole database in IndexedDB ("real" and "demo" kept apart); mode flag in localStorage */
+const OLD_KEY='ssos27_dash_v1',MODE_KEY='ssos27_mode';
+let DB, idb=null;
+let MODE=(()=>{try{return localStorage.getItem(MODE_KEY)==='demo'?'demo':'real'}catch(e){return 'real'}})();
+const memStore={};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return memStore[k]??null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){memStore[k]=v}}
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('ssos27_photos',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('p'))d.createObjectStore('p');if(!d.objectStoreNames.contains('db'))d.createObjectStore('db')};r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function dbGet(k){if(!idb)return Promise.resolve(memStore['db:'+k]||null);return new Promise(r=>{try{const q=idb.transaction('db').objectStore('db').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function dbPut(k,v){memStore['db:'+k]=v;if(!idb)return Promise.resolve();return new Promise(r=>{try{const t=idb.transaction('db','readwrite');t.objectStore('db').put(v,k);t.oncomplete=r;t.onerror=r}catch(e){r()}})}
+function freshDB(){
+  return {v:2,
+    evaluators:[
+      {id:'RSM',name:'RSM',side:'GWM'},{id:'Spare part',name:'Spare part',side:'GWM'},
+      {id:'CRM',name:'CRM',side:'GWM'},{id:'Technical',name:'Technical',side:'GWM'},
+      {id:'SVM',name:'SVM',side:'Partner'}],
+    kpiW:{'DASOM':40,'Commission':20,'CSI':20,'All Department':15,'Other':5},
+    items:JSON.parse(JSON.stringify(SEED_ITEMS)),
+    dealers:JSON.parse(JSON.stringify(SEED_DEALERS)),
+    results:{}, demo:false, pass:{...DEF_PASS}};
+}
+function migrate(o){if(!o.pass)o.pass={...DEF_PASS};o.items.forEach(i=>{const sd=SEED_ITEMS.find(x=>x.id===i.id);if(!sd)return;if(i.th==='มีรถ Mobile & Contestsy car')i.th=sd.th;if(!i.en&&sd.en&&i.th===sd.th)i.en=sd.en});return o}
+let saveT=null;
+function saveNow(){clearTimeout(saveT);invalidate();return dbPut(MODE,JSON.stringify(DB))}
+function save(){clearTimeout(saveT);const mode=MODE,snap=DB;saveT=setTimeout(()=>dbPut(mode,JSON.stringify(snap)),300);invalidate()}
+async function loadReal(){
+  const raw=await dbGet('real');if(raw){try{return migrate(JSON.parse(raw))}catch(e){}}
+  const d=freshDB();
+  /* first run: keep settings edited in the earlier prototype, drop its sample results */
+  const old=lsGet(OLD_KEY);if(old){try{const o=migrate(JSON.parse(old));['items','evaluators','kpiW','dealers','pass'].forEach(k=>{if(o[k])d[k]=o[k]})}catch(e){}}
+  await dbPut('real',JSON.stringify(d));return d;
+}
+async function load(){
+  if(MODE==='demo'){const raw=await dbGet('demo');if(raw){try{DB=migrate(JSON.parse(raw));return}catch(e){}}await buildDemo();return}
+  DB=await loadReal();
+}
+async function buildDemo(){const r=await loadReal();DB=JSON.parse(JSON.stringify(r));DB.results={};DB.pass={...DEF_PASS};seedDemo();await dbPut('demo',JSON.stringify(DB))}
+async function setMode(m){if(typeof flushNotes==='function'&&S.user)flushNotes();clearTimeout(saveT);if(DB)await dbPut(MODE,JSON.stringify(DB));
+  MODE=m;lsSet(MODE_KEY,m);await load();invalidate();resetSession();render()}
+
+/* demo data: full year 2027, both sides */
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function seedDemo(){
+  const months=Array.from({length:12},(_,i)=>`2027-${String(i+1).padStart(2,'0')}`);
+  const R=rng(2027);const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  DB.dealers.forEach(d=>{
+    const base=0.55+R()*0.33, trend=(R()-0.25)*0.014, pb={};
+    POSITIONS.forEach(p=>pb[p]=(R()-0.5)*0.28);
+    const skip=new Set();if(R()<0.18)skip.add(months[Math.floor(R()*12)]);
+    months.forEach((m,mi)=>{
+      if(skip.has(m))return;
+      const g={a:{}},p={a:{}};const dg=String(18+Math.floor(R()*8)).padStart(2,'0'),dp=String(8+Math.floor(R()*7)).padStart(2,'0');
+      DB.items.forEach(it=>{
+        const diff=(it.no*37%11)/60;
+        const pg=cl(base+trend*mi+(pb[it.pos]||0)-diff+(R()-0.5)*0.06,0.05,0.98);
+        const vG=R()<0.03?'NA':(R()<pg?'Y':'N');
+        const vP=vG==='NA'?'NA':(R()<cl(pg+0.13,0,0.99)?'Y':'N');
+        g.a[it.id]={v:vG,by:it.owner,at:`${m}-${dg}`};p.a[it.id]={v:vP,by:'SVM',at:`${m}-${dp}`};
+      });
+      DB.results[`${m}|${d.code}|GWM`]=g;
+      if(R()>0.1)DB.results[`${m}|${d.code}|Partner`]=p;
+    });
+  });
+  DB.demo=true;
+}
+/* photos */
+const photoMem={};
+function phPut(id,data){photoMem[id]=data;if(!idb)return Promise.resolve();return new Promise(r=>{const t=idb.transaction('p','readwrite');t.objectStore('p').put(data,id);t.oncomplete=r;t.onerror=r})}
+function phGet(id){if(photoMem[id])return Promise.resolve(photoMem[id]);if(!idb)return Promise.resolve(null);return new Promise(r=>{const q=idb.transaction('p').objectStore('p').get(id);q.onsuccess=()=>{if(q.result)photoMem[id]=q.result;r(q.result||null)};q.onerror=()=>r(null)})}
+function phDel(id){delete photoMem[id];if(!idb)return;try{idb.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}}
+
+/* ============ scoring ============ */
+const evById=id=>DB.evaluators.find(e=>e.id===id);
+const gwmEvals=()=>DB.evaluators.filter(e=>e.side==='GWM');
+const partnerEvals=()=>DB.evaluators.filter(e=>e.side==='Partner');
+const activeItems=()=>DB.items.filter(i=>i.active);
+const kpiList=()=>[...new Set(DB.items.map(i=>i.kpi))];
+const pillarList=k=>[...new Set(DB.items.filter(i=>!k||i.kpi===k).map(i=>i.pillar))];
+function rec(m,code,side){return DB.results[`${m}|${code}|${side}`]}
+/* weighted Yes% over items; returns {pct,yes,no,na,blank,n} */
+function tally(r,items){
+  let yw=0,tw=0,yes=0,no=0,na=0,blank=0;
+  items.forEach(it=>{const a=r&&r.a[it.id];const v=a&&a.v;const w=+it.w||0;
+    if(v==='Y'){yes++;yw+=w;tw+=w}else if(v==='N'){no++;tw+=w}else if(v==='NA')na++;else blank++;});
+  return {pct:tw?yw/tw*100:null,yes,no,na,blank,n:items.length};
+}
+/* overall score = KPI-weighted mean of each KPI's Yes% (groups prepared once per item list) */
+let PREP=new WeakMap();
+function prep(items){let p=PREP.get(items);if(p)return p;const m={};items.forEach(i=>{(m[i.kpi]||(m[i.kpi]=[])).push(i)});p=Object.entries(m).map(([k,its])=>({kw:+DB.kpiW[k]||0,its}));PREP.set(items,p);return p}
+function overall(r,items){
+  if(!r)return null;let s=0,w=0;
+  for(const g of prep(items)){if(!g.kw)continue;let yw=0,tw=0;for(const it of g.its){const a=r.a[it.id];if(!a)continue;const iw=+it.w||0;if(a.v==='Y'){yw+=iw;tw+=iw}else if(a.v==='N')tw+=iw}if(tw){s+=yw/tw*100*g.kw;w+=g.kw}}
+  return w?s/w:null;
+}
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const fmt=v=>v==null?'–':v.toFixed(1)+'%';
+const fmtGap=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1);
+function prevMonth(m){let [y,mo]=m.split('-').map(Number);mo--;if(!mo){mo=12;y--}return `${y}-${String(mo).padStart(2,'0')}`}
+function monthName(m){const [y,mo]=m.split('-');return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mo-1]+' '+y}
+function monthsWithData(){return [...new Set(Object.keys(DB.results).map(k=>k.split('|')[0]))].sort()}
+
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=(typeof tr==='function')?tr(t):t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function nowYM(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+function safeName(s){return String(s).replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_')}
+function lightbox(src){const d=document.createElement('div');d.className='lb';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+
+/* file saving: artifact downloads capability, else normal download */
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+async function saveFile(filename,blob){
+  if(!DL){try{if(window.claude&&window.claude.use)DL=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){}}
+  if(DL){try{await DL.save({filename,data:blob});toast('บันทึกไฟล์แล้ว');return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited'){toast('รอสักครู่แล้วลองใหม่');return}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+function saveWb(wb,filename){const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});return saveFile(filename,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+/* ============ language (TH / EN) ============ */
+let LANG=(()=>{try{return localStorage.getItem('ssos27_lang')||'th'}catch(e){return 'th'}})();
+const EN={
+"น้ำหนักและคะแนนที่ได้จริง":"Weight and points earned",
+"ส่วนแบ่งน้ำหนักในคะแนนรวม และคะแนนที่ทำได้ในแต่ละส่วน (ค่าเฉลี่ยศูนย์ที่เลือก)":"Share of the total score by weight, and points earned in each part (average of selected centers)",
+"แบ่งตาม":"Split by",
+"กราฟเปรียบเทียบ":"Comparison",
+"เทียบตาม":"Compare by",
+"แนวโน้มรายเดือน":"Monthly trend",
+"คลิกแท่งเพื่อดูเดือนนั้น":"Click a bar to open that month",
+"น้ำหนัก":"Weight",
+"ได้จริง":"Earned",
+"หายไป":"Lost",
+"เฉลี่ยประเทศ (ได้จริง)":"National avg (earned)",
+"สัดส่วนที่ได้ / น้ำหนักเต็ม":"Earned / full weight",
+"ได้จริง = น้ำหนัก × คะแนน · ผลรวม \"ได้จริง\" = คะแนนรวม":"Earned = weight × score · total earned = total score",
+"ส่วนที่ยังไม่มีคำตอบไม่นับ":"parts with no answers are not counted",
+"ไม่ระบุตำแหน่ง":"No position set",
+"รายการ":"groups",
+"คลิกแท่งเพื่อเปิด Scorecard":"click a bar to open its scorecard",
+"ศูนย์นี้เสียคะแนนจากส่วนไหน เทียบกับค่าเฉลี่ยประเทศ":"Where this center loses points, vs the national average",
+"ไม่นับศูนย์ที่ประเมินไม่ครบ":"excluding centers with missing months",
+"ประเมินครบทุกเดือน":"Evaluated every month",
+"ประเมินไม่ครบทุกเดือน":"Some months not evaluated",
+"💾 บันทึกผลประเมิน":"💾 Save evaluation",
+"ไปข้อที่ยังไม่ตอบ":"Go to unanswered",
+"ตอบแล้ว":"Answered",
+"บันทึกล่าสุด":"Last saved",
+"ระบบบันทึกอัตโนมัติทุกครั้งที่กดคำตอบ · กดบันทึกเมื่อประเมินเสร็จ":"Answers save automatically on every click · press Save when you finish",
+"ระบบบันทึกอัตโนมัติทุกครั้งที่กดคำตอบ":"answers also save automatically",
+"ตอบครบทุกข้อในมุมมองนี้แล้ว":"All items in this view are answered",
+"บันทึกแล้ว · ยังไม่ตอบ":"Saved · unanswered:",
+"บันทึกแล้ว · ครบ":"Saved · all",
+"เลือกศูนย์บริการ":"Choose service center",
+"มุมมอง: Partner":"View: Partner",
+"โหมด Demo: ใส่รหัสครั้งเดียว เข้าได้ทุกหน้า แล้วสลับมุมมอง (Admin / แผนก GWM / Partner) ได้จากแถบด้านบน":"Demo mode: enter the code once to open every page, then switch viewpoint (Admin / GWM department / Partner) from the top bar",
+"รหัส Demo":"Demo code",
+"เข้า Demo":"Enter Demo",
+"สลับมุมมอง Demo":"Switch demo viewpoint",
+"มุมมอง: Admin (ทุกหน้า)":"View: Admin (all pages)",
+"มุมมอง":"View",
+"ช่วงเวลา":"Period",
+"ไตรมาส":"Quarter",
+"ปี":"Year",
+"ยังไม่มีผลประเมินในช่วงนี้":"No evaluations in this period",
+"ค่าเฉลี่ยของเดือนที่ประเมิน":"average of evaluated months",
+"คะแนน":"Score",
+"รวม SSOS 2027":"Total SSOS 2027",
+"คะแนนรวม SSOS 2027":"Total SSOS 2027 score",
+"SSOS (ไม่รวม DASOM)":"SSOS (excl. DASOM)",
+"เทียบตามแผนกผู้ประเมิน (GWM)":"By GWM evaluator department",
+"ชุดคะแนน":"Score set",
+"ทุก Process":"All processes",
+"แผนกผู้ประเมิน":"Evaluator dept.",
+"ฝั่งคะแนน":"Score side",
+"ลำดับเดิม":"Original order",
+"สูง → ต่ำ":"High → low",
+"ต่ำ → สูง":"Low → high",
+"เรียง":"Sort",
+"ใช้ตัวเลือกนี้กับทุกกราฟ":"Apply these options to all charts",
+"ใช้กับทุกกราฟแล้ว":"Applied to all charts",
+"ใช้กับทุกกราฟ":"Apply to all",
+"คลิกชื่อศูนย์หรือแท่งกราฟเพื่อดู Scorecard":"click a service center name or bar to open its scorecard",
+"ช่วงก่อน":"Prev. period",
+"จัดอันดับศูนย์บริการ":"Service center ranking",
+"คอลัมน์เพิ่ม: ไม่มี":"Extra columns: none",
+"คอลัมน์เพิ่ม: ตำแหน่ง":"Extra columns: positions",
+"คอลัมน์เพิ่ม: Process":"Extra columns: processes",
+"คอลัมน์เพิ่ม: แผนกผู้ประเมิน":"Extra columns: evaluator depts",
+"คอลัมน์เพิ่ม: Main KPI":"Extra columns: main KPIs",
+"เฉพาะศูนย์ที่ประเมินครบทุกเดือนในช่วงนี้":"only service centers evaluated in every month of the period",
+"เฉพาะศูนย์ที่ประเมินครบ":"Fully evaluated only",
+"อันดับคิดจากคอลัมน์ที่เลือกเรียง (คะแนนสูง = อันดับ 1)":"Rank follows the sorted column (highest score = rank 1)",
+"Self รวม":"Self total",
+"เดือนที่ประเมิน":"Months evaluated",
+"อันดับภาค":"Region rank",
+"อันดับใน RSM":"Rank in RSM",
+"เทียบเฉลี่ยประเทศ":"vs national avg",
+"เฉลี่ยประเทศ":"National avg",
+"ต่าง (ประเทศ)":"Diff (national)",
+"ต่าง (ภาค)":"Diff (region)",
+"ประเทศ":"National",
+"ประเมินแล้ว":"Evaluated",
+"มีสิทธิ์รับรางวัล":"Eligible for awards",
+"ยังไม่มีสิทธิ์รับรางวัล (ประเมินไม่ครบ)":"Not eligible for awards (missing months)",
+"คะแนน GWM · อันดับเทียบทุกศูนย์":"GWM score · ranked against all centers",
+"คะแนน GWM":"GWM score",
+"จุดแข็ง (สูงกว่าค่าเฉลี่ยประเทศมากที่สุด)":"Strengths (furthest above national avg)",
+"ควรปรับปรุง (ต่ำกว่าค่าเฉลี่ยประเทศมากที่สุด)":"To improve (furthest below national avg)",
+"เทียบค่าเฉลี่ย รายตำแหน่ง":"By position vs averages",
+"รายตำแหน่ง":"By position",
+"ราย Main KPI":"By main KPI",
+"ราย Process":"By process",
+"รายแผนกผู้ประเมิน":"By evaluator department",
+"ข้อที่ GWM ให้ No":"Items GWM marked No",
+"(เรียงจากจำนวนเดือน)":"(by number of months)",
+"Self ให้ Yes แต่ GWM ให้ No":"Self said Yes but GWM said No",
+"จุดที่ศูนย์ยังมองตัวเองไม่ตรงกับผลตรวจ":"Where the center's self-view differs from the audit",
+"โหลดตัวสร้าง PDF ไม่สำเร็จ":"PDF builder failed to load",
+"ทั้งประเทศ":"National",
+"ภาพรวม":"Overview",
+"คะแนนเพิ่มขึ้นจาก":"Score gain vs",
+"ดูรูปหลักฐาน":"View evidence photos",
+"ยังไม่มีศูนย์ที่มีสิทธิ์ในช่วงนี้":"No eligible service centers in this period",
+"อันดับของคุณ":"Your rank",
+"ไม่มีสิทธิ์":"not eligible",
+"ขอบเขต":"Scope",
+"จำนวน":"Show",
+"แผนก":"Dept.",
+"(โหมด Demo)":"(Demo mode)",
+"รีเซ็ต Demo (สร้างข้อมูลสมมติใหม่ทั้งปี)":"Reset Demo (generate a new sample year)",
+"Demo ใช้หัวข้อ/ผู้ประเมิน/รายชื่อศูนย์ชุดเดียวกับหน้าจริง ณ ตอนที่สร้าง":"Demo uses the same items / evaluators / service centers as the real page at the time it was created",
+"รีเซ็ตหัวข้อ ผู้ประเมิน น้ำหนัก กลับเป็นค่าเริ่มต้น":"Reset items, evaluators and weights to defaults",
+"รีเซ็ตหัวข้อ ผู้ประเมิน และน้ำหนักกลับเป็นค่าเริ่มต้น? (ผลประเมินยังอยู่)":"Reset items, evaluators and weights to defaults? (results are kept)",
+"สร้างข้อมูลสมมติใหม่ทั้งปี? สิ่งที่ลองกรอกใน Demo จะหายไป":"Generate a new sample year? Anything you entered in Demo will be lost",
+"โหมด Demo — ข้อมูลสมมติ ไม่ใช่ข้อมูลจริง":"Demo mode — sample data, not real data",
+"ออกจาก Demo":"Exit Demo",
+"โหมด Demo":"Demo mode",
+"ข้อมูลสมมติทั้งปี 2027 ลองกรอก/แก้ได้เต็มที่ ไม่กระทบข้อมูลจริง":"sample data for all of 2027; enter and edit freely without touching real data",
+"แผนกอื่น":"Other depts",
+"กลับไปหน้าจริง":"Back to real data",
+"ต้นแบบ: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น":"Prototype: data is stored in this browser only",
+"อยากลองเล่นก่อน? เปิดโหมด Demo ที่มีข้อมูลสมมติครบทั้งปี 2027 (แยกจากข้อมูลจริง)":"Want to try it first? Open Demo mode with a full year of 2027 sample data (kept apart from real data)",
+"ลองโหมด Demo":"Try Demo mode",
+"ข้อมูลสมมติ":"sample data",
+'บันทึกไฟล์แล้ว':'File saved','รอสักครู่แล้วลองใหม่':'Please wait and try again',
+'ผู้ประเมิน GWM':'GWM evaluator','ประเมินตนเอง':'Self-evaluation','ตั้งค่า + ดูทั้งหมด':'Settings + full view',
+'ใส่รหัสผ่าน':'enter password','รหัสผ่านไม่ถูกต้อง':'Wrong password','รหัสผ่านว่างไม่ได้':'Password cannot be empty','เปลี่ยนรหัสผ่านแล้ว':'Password changed','รหัสผ่าน':'Password',
+'ย้อนกลับ':'Back','ถัดไป':'Next','เลือกชื่อ RSM':'Choose RSM name','ทั้งหมด (All)':'All',
+'เข้าใช้งาน':'Sign in','เลือกศูนย์บริการ (PS) ของคุณ':'Choose your service center (PS)','ค้นหาชื่อหรือรหัส PS':'Search PS name or code',
+'เข้าสู่ระบบ':'Sign in','เลือกบทบาทของคุณ':'Choose your role','ขั้นที่':'Step',
+'ต้นแบบ: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ตัวเลข ต.ค.–ธ.ค. 2026 เป็นข้อมูลตัวอย่าง (ล้างได้ที่ Settings › Data)':'Prototype: data is stored in this browser only. Oct–Dec 2026 figures are sample data (clear them in Settings › Data)',
+'ออกจากระบบ':'Sign out',
+'คลิกหัวคอลัมน์เพื่อเรียง ▼ มาก→น้อย / ▲ น้อย→มาก':'Click a column header to sort ▼ high→low / ▲ low→high','คลิกเพื่อเรียง':'Click to sort',
+'เทียบคะแนน GWM กับ Partner (Self audit)':'GWM vs Partner (self audit) scores','คลิกชื่อศูนย์หรือแท่งกราฟเพื่อดูรายละเอียด':'click a service center name or bar for details',
+'ตำแหน่ง (PS in charge)':'Position (PS in charge)','ทุกตำแหน่ง':'All positions','แผนก GWM':'GWM department','GWM ทุกแผนก':'GWM all departments','ทุกแผนก':'All departments',
+'เรียงกราฟ':'Chart order','ตามลำดับเดิม':'Original order','มาก → น้อย':'High → low','น้อย → มาก':'Low → high',
+'GWM score (เฉลี่ย)':'GWM score (avg)','Partner self score (เฉลี่ย)':'Partner self score (avg)','บวก = Partner ให้ตัวเองสูงกว่า GWM':'Positive = partner rated itself higher than GWM',
+'GWM ประเมินแล้ว':'GWM evaluated','Partner ประเมินตนเองแล้ว':'Partner self-evaluated',
+'เทียบทุกศูนย์บริการ':'All service centers','เทียบตาม Process / Pillar':'By process / pillar','เทียบตามตำแหน่ง (PS in charge)':'By position (PS in charge)',
+'เทียบตาม Main KPI':'By main KPI','เทียบตาม RSM':'By RSM','เทียบตามภาค':'By region','แนวโน้มรายเดือน':'Monthly trend',
+'Ranking ศูนย์บริการ':'Service center ranking','เทียบรายข้อ (Topic) ทุกศูนย์':'By topic, all service centers',
+'อันดับประเทศ':'National rank','vs เดือนก่อน':'vs prev. month','เดือนก่อน':'Prev. month',
+'คะแนนฝั่ง':'Score side','ยังไม่มีผลประเมินเดือนนี้':'No evaluation this month','คะแนนศูนย์นี้':'This center\'s score',
+'เฉลี่ยทั่วประเทศ':'National avg','เฉลี่ยภาค':'Region avg','เฉลี่ย RSM':'RSM avg','GWM vs Self ศูนย์นี้':'GWM vs self, this center',
+'รายตำแหน่ง เทียบค่าเฉลี่ย':'By position vs averages','ราย Process / Pillar เทียบค่าเฉลี่ย':'By process / pillar vs averages','ราย Main KPI เทียบค่าเฉลี่ย':'By main KPI vs averages',
+'รายหัวข้อ เทียบ % Yes ของทั่วประเทศ / ภาค / RSM':'By topic vs national / region / RSM Yes %',
+'ประเทศ Yes%':'National Yes%','ภาค Yes%':'Region Yes%','ศูนย์นี้':'This center','ทั่วประเทศ':'National','อันดับ':'Rank',
+'(มีผลแล้ว — แก้ไขได้)':'(evaluated — editable)','(ยังไม่มีผล)':'(not evaluated yet)',
+'ข้อของคุณ':'Your items','คะแนนรวม':'Total score','เดือนที่ประเมิน / แก้ไข':'Month to evaluate / edit','เดือนที่มีผลแล้ว':'Months with results','— เลือกเพื่อแก้ไข —':'— choose to edit —',
+'ประเมินในนาม':'Evaluate as','ประเมินทีละ':'Evaluate by','คัดลอกจากเดือนก่อน':'Copy from last month','ยังไม่ตอบ':'Blank',
+'หมายเหตุ':'Note','📷 เพิ่มรูป':'📷 Add photo','ไม่มีข้อที่ต้องประเมินในมุมมองนี้':'No items to evaluate in this view',
+'บันทึกแล้ว':'Saved','เพิ่มรูปแล้ว':'Photo added','ไม่มีข้อมูลเดือน':'No data for','ข้อจาก':'items from','(ไม่รวมรูป)':'(photos not copied)','คัดลอก':'Copied',
+'ศูนย์บริการ (Partner)':'Service center (Partner)','ศูนย์บริการ (PS)':'Service center (PS)','ชุดหัวข้อ':'Item set',
+'DASOM (56 ข้อ)':'DASOM (56 items)','SSOS อย่างเดียว (ไม่รวม DASOM)':'SSOS only (excl. DASOM)','ทุก KPI':'All KPIs','คอลัมน์ผลประเมิน':'Result columns',
+'ภาษารายงาน':'Report language','พิมพ์':'Print',
+'ชื่อไฟล์ PDF / Excel ตั้งเป็น DASOM_ชื่อศูนย์_รหัส_เดือน ให้อัตโนมัติ':'PDF / Excel files are named DASOM_center_code_month automatically',
+'วันที่ / Date':'Date','ไม่มีศูนย์บริการ':'No service center',
+'โหลดตัวสร้าง PDF ไม่สำเร็จ ลองปุ่ม พิมพ์':'PDF builder failed to load; try Print','กำลังสร้าง PDF…':'Building PDF…','สร้าง PDF ไม่สำเร็จ':'PDF failed',
+'หน้าต่างนี้ไม่อนุญาตให้พิมพ์ตรง — กด Export PDF แล้วพิมพ์จากไฟล์ PDF':'This window blocks printing — use Export PDF and print the PDF file',
+'หัวข้อประเมิน':'Evaluation items','น้ำหนัก Main KPI':'Main KPI weights','เลขข้อ / คำในหัวข้อ':'Item no. / words','+ เพิ่มหัวข้อ':'+ Add item',
+'แก้แล้วบันทึกทันที':'changes save instantly','= แผนก GWM ที่ให้คะแนนข้อนี้':'= GWM department that scores the item','= ผู้รับผิดชอบฝั่ง PS':'= person responsible at the PS',
+'คำถาม EN':'Question EN','คำถาม TH':'Question TH','จำนวนข้อที่รับผิดชอบ':'Items owned','ทุกข้อ':'All items',
+'ชื่อผู้ประเมินใหม่':'New evaluator name','+ เพิ่ม':'+ Add',
+'ลบผู้ประเมิน GWM แล้ว ข้อที่เขารับผิดชอบจะย้ายไปให้ผู้ประเมิน GWM คนแรก เปลี่ยนเจ้าของรายข้อได้ที่แท็บ':'Deleting a GWM evaluator moves their items to the first GWM evaluator. Change item owners in the tab',
+'แผนกอื่นของ GWM (Spare part, CRM, Technical ฯลฯ)':'Other GWM departments (Spare part, CRM, Technical, etc.)',
+'ต้นแบบนี้ยังไม่ได้เข้ารหัส เมื่อย้ายไป Google Sheets จะเก็บที่ฝั่ง server':'Not encrypted in this prototype; the Google Sheets version keeps them on the server',
+'น้ำหนักของแต่ละ Main KPI ในคะแนนรวม':'Weight of each main KPI in the total score','จำนวนข้อ':'Items','น้ำหนัก (%)':'Weight (%)',
+'คะแนนรวม = ค่าเฉลี่ยถ่วงน้ำหนักของ Yes% ในแต่ละ KPI (KPI ที่ยังไม่มีคำตอบจะไม่นับ) ภายใน KPI ใช้ weight รายข้อ':'Total score = weighted average of each KPI\'s Yes % (KPIs with no answers are skipped); item weights apply within a KPI',
+'ไฟล์รายชื่อศูนย์บริการ + RSM':'Service center + RSM list file',
+'ดาวน์โหลดไฟล์ Excel ไปแก้ (เพิ่ม Partner ใหม่ / เปลี่ยน RSM / เปลี่ยนภาค) แล้วอัปโหลดกลับ ระบบจับคู่ด้วยรหัส PS: รหัสเดิม = อัปเดต, รหัสใหม่ = เพิ่ม, แถวที่ status = Closed จะถูกนำออก':'Download the Excel file, edit it (new partner / RSM change / region change) and upload it back. Rows match on PS code: existing code = update, new code = add, status = Closed = remove',
+'คอลัมน์':'Columns','ดาวน์โหลดรายชื่อ (.xlsx)':'Download list (.xlsx)','อัปโหลดไฟล์ (.xlsx / .csv)':'Upload file (.xlsx / .csv)',
+'แก้ RSM / ภาคในตารางได้ทันที':'edit RSM / region directly in the table',
+'มีผลประเมิน':'Evaluation sets:','(มีข้อมูลตัวอย่าง ต.ค.–ธ.ค. 2026)':'(includes Oct–Dec 2026 sample data)',
+'ล้างผลประเมินทั้งหมด? กู้คืนไม่ได้ (ยกเว้นมี Backup)':'Clear all results? This cannot be undone (unless you have a backup)',
+'ล้างผลประเมินทั้งหมด':'Clear all results','ใส่ข้อมูลตัวอย่างใหม่':'Load sample data','รีเซ็ตทุกอย่าง (หัวข้อ + ผลประเมิน)':'Reset everything (items + results)',
+'สำรอง / ย้ายข้อมูล':'Backup / move data','ดาวน์โหลด Backup (.json)':'Download backup (.json)','นำเข้า Backup':'Import backup',
+'Backup ไม่รวมรูปภาพ (รูปเก็บในเบราว์เซอร์นี้)':'Backups exclude photos (photos stay in this browser)',
+'ผลประเมินของข้อนี้จะไม่ถูกนับ':'its results will no longer count','หัวข้อใหม่':'New item','ต้องมีอย่างน้อย 1 คนในแต่ละฝั่ง':'Each side needs at least 1 evaluator',
+'ลบผู้ประเมิน':'Delete evaluator','มีชื่อนี้แล้ว':'Name already exists','ออกจากรายชื่อ? (ผลประเมินเก่ายังเก็บไว้)':'from the list? (past results are kept)',
+'อัปโหลดแล้ว: เพิ่ม':'Uploaded: added','อัปเดต':'updated','นำออก':'removed','ข้าม':'skipped','แถว (ไม่มีรหัส/ชื่อ)':'rows (no code/name)',
+'อ่านไฟล์ไม่ได้':'Cannot read the file','แทนที่ผลประเมินด้วยข้อมูลตัวอย่าง?':'Replace results with sample data?',
+'รีเซ็ตหัวข้อ ผู้ประเมิน น้ำหนัก และผลประเมินกลับเป็นค่าเริ่มต้น?':'Reset items, evaluators, weights and results to defaults?',
+'นำเข้าแล้ว':'Imported','ไฟล์ไม่ถูกต้อง':'Invalid file','ยกเลิก':'Cancel','ยืนยัน':'Confirm',
+'ลบข้อ':'Delete item','นำ':'Remove',
+'ประเมิน (GWM)':'Evaluation (GWM)','(Partner self evaluation)':'(Partner self-evaluation)',
+'ข้อมูล':'Data','ผู้ประเมิน':'Evaluators','ศูนย์บริการ':'Service centers','หัวข้อ':'Topic','ตำแหน่ง':'Position',
+'ค้นหา':'Search','ภาษา':'Language','แสดง':'Show','เฉพาะ':'Only','ทั้งหมด':'All','ทุก RSM':'all RSMs','เดือน':'Month',
+'ประเมิน':'Evaluate','ภาค':'Region','สถานะ':'Status','รหัส':'Code','ชื่อ':'Name','ลบ':'Delete','รวม':'Total','ใช้':'On','ปิด':'Closed','โดย':'by',
+'ชุด':'','ข้อ':'items','ศูนย์':'centers'
+};
+const EN_KEYS=Object.keys(EN).sort((a,b)=>b.length-a.length);
+const hasTh=s=>/[\u0E00-\u0E7F]/.test(s);
+function tr(s){if(LANG!=='en'||!s||!hasTh(s))return s;let o=s;for(const k of EN_KEYS){if(o.includes(k)){o=o.split(k).join(EN[k]);if(!hasTh(o))break}}return o}
+function translateDOM(root){if(LANG!=='en'||!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||p.closest('[data-nt],script,style,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  let n;while((n=w.nextNode())){if(hasTh(n.nodeValue))n.nodeValue=tr(n.nodeValue)}
+  root.querySelectorAll('[placeholder],[title]').forEach(e=>{if(e.closest('[data-nt]'))return;['placeholder','title'].forEach(a=>{const v=e.getAttribute(a);if(v&&hasTh(v))e.setAttribute(a,tr(v))})});
+}
+/* question text in the chosen language */
+function qText(it,lang){lang=lang||LANG;return lang==='en'?(it.en||it.th):(it.th||it.en)}
+function setLang(l){LANG=l;try{localStorage.setItem('ssos27_lang',l)}catch(e){}S.ev.lang=l;S.rep.lang=l==='en'?'en':'both';document.documentElement.lang=l;render()}
+const langSeg=()=>`<div class="seg langseg"><button data-lang="th" class="${LANG==='th'?'on':''}">TH</button><button data-lang="en" class="${LANG==='en'?'on':''}">EN</button></div>`;
+function bindLang(){document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{if(S.view==='ev')flushNotes();setLang(b.dataset.lang)})}
+
+/* ============ session ============ */
+let S={user:null,view:'dash',per:null,cf:{},rk:{extra:'none',elig:false},tf:{set:'*',pillar:'*',pos:'*',owner:'*'},scv:{code:null},aw:{scope:'nat',n:10,tab:'main',elig:false},wt:{by:'owner',side:'GWM'},cmp:{by:'ps',set:'*',pillar:'*',pos:'*',owner:'*',side:'both',sort:'desc'},trd:{set:'*',side:'both'},scw:{by:'kpi'},
+  dash:{rsm:'*',region:'*'},
+  ev:{m:nowYM(),ps:null,kpi:'*',scope:'mine',lang:LANG,rsm:'*',side:null,evaluator:null,by:'all',byv:''},
+  rep:{m:null,ps:null,scope:'DASOM',cols:'both',lang:LANG==='en'?'en':'both'},
+  set:{tab:'items',q:'',kpi:'*'}};
+let charts=[];
+function resetSession(){S.user=null;S.view='dash';S.per=defaultPer();S.ev.m=MODE==='demo'?S.per.m:nowYM();S.ev.ps=null;S.rep.m=null;S.rep.ps=null;S.scv={code:null};S.dash={rsm:'*',region:'*'};L={step:1,role:null,evaluator:null,rsm:null,ps:null,q:''}}
+function dealersForUser(){const u=S.user;if(!u)return[];if(u.role==='partner')return DB.dealers.filter(d=>d.code===u.ps);return DB.dealers}
+const RSMS=()=>[...new Set(DB.dealers.map(d=>d.rsm))].sort();
+const REGIONS=()=>[...new Set(DB.dealers.map(d=>d.region))].sort();
+
+/* ============ login ============ */
+let L={step:1,role:null,evaluator:null,rsm:null,ps:null,q:''};
+function passKey(){return L.role==='admin'?'admin':L.role==='partner'?'partner':L.evaluator==='RSM'?'rsm':'gwm'}
+function renderLogin(){
+  $('#top').classList.add('hidden');
+  const g=gwmEvals(),p=partnerEvals();
+  let body='';
+  if(MODE==='demo'){
+    body=`<p class="sub">โหมด Demo: ใส่รหัสครั้งเดียว เข้าได้ทุกหน้า แล้วสลับมุมมอง (Admin / แผนก GWM / Partner) ได้จากแถบด้านบน</p>
+    <input type="password" id="apass" placeholder="รหัส Demo" style="width:100%"><div class="row" style="margin-top:14px"><button class="btn p" id="go">เข้า Demo</button></div>`;
+  }else if(L.step===1){
+    body=`<div class="sidehead">GWM</div><div class="pick">${g.map(e=>`<button data-ev="${esc(e.id)}" data-role="gwm"><b>${esc(e.name)}</b><span>ผู้ประเมิน GWM</span></button>`).join('')}</div>
+    <div class="sidehead">Partner (Self evaluation)</div><div class="pick">${p.map(e=>`<button data-ev="${esc(e.id)}" data-role="partner"><b>${esc(e.name)}</b><span>ประเมินตนเอง</span></button>`).join('')}</div>
+    <div class="sidehead">Admin</div><div class="pick"><button data-role="admin"><b>Admin</b><span>ตั้งค่า + ดูทั้งหมด</span></button></div>`;
+  }else if(L.step===2){
+    const nm=L.role==='admin'?'Admin':(evById(L.evaluator)||{}).name||L.evaluator;
+    body=`<p class="sub">${esc(nm)} · ใส่รหัสผ่าน</p><input type="password" id="apass" placeholder="รหัสผ่าน" style="width:100%">
+    <div class="row" style="margin-top:14px"><button class="btn" id="back">ย้อนกลับ</button><button class="btn p" id="go">ถัดไป</button></div>`;
+  }else if(L.role==='gwm'&&L.evaluator==='RSM'){
+    const rs=RSMS();
+    body=`<p class="sub">เลือกชื่อ RSM</p><div class="pick"><button data-rsm="*" class="${L.rsm==='*'?'on':''}"><b>ทั้งหมด (All)</b><span>${DB.dealers.length} PS · ทุก RSM</span></button>${rs.map(r=>`<button data-rsm="${esc(r)}" class="${L.rsm===r?'on':''}"><b>${esc(r)}</b><span>${DB.dealers.filter(d=>d.rsm===r).length} PS</span></button>`).join('')}</div>
+    <div class="row"><button class="btn" id="back">ย้อนกลับ</button><button class="btn p" id="go" ${L.rsm?'':'disabled'}>เข้าใช้งาน</button></div>`;
+  }else if(L.role==='partner'){
+    const q=L.q.toLowerCase();const ds=DB.dealers.filter(d=>(d.code+' '+d.name).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+    body=`<p class="sub">เลือกศูนย์บริการ (PS) ของคุณ</p><input type="text" id="psq" placeholder="ค้นหาชื่อหรือรหัส PS" value="${esc(L.q)}" style="width:100%">
+    <div class="tscroll" style="max-height:300px;margin:10px 0"><table>${ds.map(d=>`<tr data-ps="${d.code}" style="cursor:pointer;${L.ps===d.code?'background:var(--gwm-soft)':''}"><td>${esc(d.name)}</td><td class="sub">${d.code}</td></tr>`).join('')}</table></div>
+    <div class="row"><button class="btn" id="back">ย้อนกลับ</button><button class="btn p" id="go" ${L.ps?'':'disabled'}>เข้าใช้งาน</button></div>`;
+  }
+  $('#app').innerHTML=`<div class="login card"><div class="row" style="justify-content:space-between"><div class="brand"><div class="logo">SSOS</div>SSOS 2027 Dashboard</div>${langSeg()}</div>
+  <h2 style="margin-top:16px">เข้าสู่ระบบ</h2><p class="sub">${MODE==='demo'?'':L.step===1?'เลือกบทบาทของคุณ':'ขั้นที่ '+L.step}</p>${body}
+  ${MODE==='demo'?`<div class="demobox"><b>โหมด Demo</b> · ข้อมูลสมมติทั้งปี 2027 ลองกรอก/แก้ได้เต็มที่ ไม่กระทบข้อมูลจริง<br>รหัส Demo: <code>rsm123</code><div class="row" style="margin-top:8px"><button class="btn sm" id="toReal">กลับไปหน้าจริง</button></div></div>`
+   :`<div class="demobox"><span>อยากลองเล่นก่อน? เปิดโหมด Demo ที่มีข้อมูลสมมติครบทั้งปี 2027 (แยกจากข้อมูลจริง)</span><div class="row" style="margin-top:8px"><button class="btn sm p" id="toDemo">ลองโหมด Demo</button></div></div>`}
+  <p class="demo">ต้นแบบ: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น</p></div>`;
+  if($('#toDemo'))$('#toDemo').onclick=()=>setMode('demo');if($('#toReal'))$('#toReal').onclick=()=>setMode('real');
+  document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{L.role=b.dataset.role;L.evaluator=b.dataset.ev||null;L.step=2;renderLogin()});
+  document.querySelectorAll('[data-rsm]').forEach(b=>b.onclick=()=>{L.rsm=b.dataset.rsm;renderLogin()});
+  document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{L.ps=b.dataset.ps;renderLogin()});
+  const pq=$('#psq');if(pq){pq.oninput=()=>{L.q=pq.value;const pos=pq.selectionStart;renderLogin();const n=$('#psq');n.focus();n.setSelectionRange(pos,pos)}}
+  const bk=$('#back');if(bk)bk.onclick=()=>{L={step:1,role:null,evaluator:null,rsm:null,ps:null,q:''};renderLogin()};
+  const go=$('#go');if(go&&MODE==='demo')go.onclick=()=>{if($('#apass').value!==PASS().rsm){toast('รหัสผ่านไม่ถูกต้อง');return}S.demoAuth=true;viewAs('admin')};
+  else if(go)go.onclick=()=>{
+    if(L.step===2){if($('#apass').value!==PASS()[passKey()]){toast('รหัสผ่านไม่ถูกต้อง');return}
+      if(L.role==='admin'||(L.role==='gwm'&&L.evaluator!=='RSM')){finishLogin();return}L.step=3;renderLogin();return}
+    finishLogin()};
+  const ap=$('#apass');if(ap){ap.focus();ap.onkeydown=e=>{if(e.key==='Enter')go.click()}}
+  translateDOM(document.body);bindLang();
+}
+/* demo: switch viewpoint without passwords */
+function viewAs(v){const [role,ev,ps]=v.split('|');
+  L={step:9,role,evaluator:ev||null,rsm:role==='gwm'&&ev==='RSM'?'*':null,ps:role==='partner'?(ps||S.scv.code||DB.dealers[0].code):null,q:''};
+  const keep=S.view;finishLogin();if(S.user.role!=='partner'||['sc','ev','aw','rep'].includes(keep)){S.view=keep||S.view;render()}}
+function viewAsHtml(){if(MODE!=='demo'||!S.user)return '';const u=S.user;const cur=u.role==='admin'?'admin':u.role==='partner'?'partner|'+u.evaluator:'gwm|'+u.evaluator;
+  const ps=u.role==='partner'?u.ps:(S.scv.code||DB.dealers[0].code);const d=DB.dealers.find(x=>x.code===ps);
+  return `<select id="vaSel" title="สลับมุมมอง Demo" style="padding:4px 8px;font-size:12.5px"><option value="admin" ${cur==='admin'?'selected':''}>มุมมอง: Admin (ทุกหน้า)</option>${gwmEvals().map(e=>`<option value="gwm|${esc(e.id)}" ${cur==='gwm|'+e.id?'selected':''}>มุมมอง: GWM · ${esc(e.name)}</option>`).join('')}${partnerEvals().map(e=>`<option value="partner|${esc(e.id)}" ${cur==='partner|'+e.id?'selected':''}>มุมมอง: Partner (${esc(e.name)})</option>`).join('')}</select>${u.role==='partner'?` <select id="vaPs" title="เลือกศูนย์บริการ" style="padding:4px 8px;font-size:12.5px;max-width:220px">${[...DB.dealers].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.code}" ${x.code===ps?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}`}
+function finishLogin(){
+  S.user={role:L.role,evaluator:L.evaluator,rsm:L.rsm,ps:L.ps};
+  S.ev.side=L.role==='partner'?'Partner':'GWM';
+  S.ev.evaluator=L.role==='admin'?gwmEvals()[0].id:L.evaluator;
+  S.ev.ps=L.role==='partner'?L.ps:null;
+  S.ev.scope=(L.role==='admin'||L.evaluator==='RSM')?'all':'mine';
+  if(L.role==='gwm'&&L.rsm&&L.rsm!=='*'){S.dash.rsm=L.rsm;S.ev.rsm=L.rsm}
+  S.view=L.role==='partner'?'sc':'dash';
+  L={step:1,role:null,evaluator:null,rsm:null,ps:null,q:''};
+  render();
+}
+function whoText(){const u=S.user;if(u.role==='admin')return '<span class="chip g">Admin</span>';
+  if(u.role==='partner'){const d=DB.dealers.find(x=>x.code===u.ps);return `<span class="chip">Partner · ${esc(u.evaluator)}</span> ${esc(d?d.name:'')}`}
+  const e=evById(u.evaluator);return `<span class="chip g">GWM · ${esc(e?e.name:u.evaluator)}</span>${u.evaluator==='RSM'?' '+(u.rsm==='*'?'ทุก RSM':esc(u.rsm)):''}`}
+
+/* ============ shell ============ */
+function render(){
+  charts.forEach(c=>c.destroy());charts=[];invalidate();
+  $('#demoBar').classList.toggle('hidden',MODE!=='demo');
+  if(!S.user){renderLogin();return}
+  $('#top').classList.remove('hidden');
+  const u=S.user;
+  const tabs=u.role==='partner'?[['sc','Scorecard'],['ev','ประเมิน'],['aw','Top Ranking'],['rep','Report']]
+    :[['dash','Dashboard'],['sc','Scorecard'],['aw','Top Ranking'],['ev','ประเมิน'],['rep','Report (DASOM / SSOS)']];
+  if(u.role==='admin')tabs.push(['set','Settings']);
+  if(!tabs.some(t=>t[0]===S.view))S.view=tabs[0][0];
+  $('#tabs').innerHTML=tabs.map(([k,t])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}">${t}</button>`).join('');
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+    if(S.view==='ev'){flushNotes();if(b.dataset.v==='rep'&&S.ev.ps){S.rep.ps=S.ev.ps;S.rep.m=S.ev.m}if(b.dataset.v==='sc'&&S.ev.ps)S.scv.code=S.ev.ps}
+    if(S.view==='sc'&&b.dataset.v==='rep'){S.rep.ps=S.scv.code;S.rep.m=lastMonthOf(S.per)}
+    S.view=b.dataset.v;render()});
+  $('#whoChip').innerHTML=whoText();$('#viewAs').innerHTML=viewAsHtml();if($('#vaSel'))$('#vaSel').onchange=e=>{if(S.view==='ev')flushNotes();viewAs(e.target.value)};if($('#vaPs'))$('#vaPs').onchange=e=>{if(S.view==='ev')flushNotes();S.scv.code=e.target.value;viewAs('partner|'+S.user.evaluator+'|'+e.target.value)};
+  ({dash:renderDash,ev:renderEval,rep:renderReport,set:renderSettings,sc:renderScorecard,aw:renderAwards})[S.view]();
+  $('#langBox').innerHTML=langSeg();translateDOM(document.body);bindLang();
+}
+$('#logout').onclick=()=>{if(S.view==='ev')flushNotes();S.user=null;render()};
+$('#demoExit').onclick=()=>setMode('real');
+
+/* ============ caches (cleared on every render / save) ============ */
+let DM=null;const RC={sc:new Map(),it:new Map()};
+function invalidate(){DM=null;RC.sc.clear();RC.it.clear();PREP=new WeakMap()}
+
+/* ============ periods: month / quarter / year ============ */
+const pad2=n=>String(n).padStart(2,'0');
+function dataMonths(){if(DM)return DM;DM=new Set(Object.keys(DB.results).filter(k=>k.endsWith('|GWM')).map(k=>k.slice(0,7)));return DM}
+function monthsOf(per){if(per.type==='m')return [per.m];if(per.type==='q')return [0,1,2].map(i=>`${per.y}-${pad2((per.q-1)*3+i+1)}`);return Array.from({length:12},(_,i)=>`${per.y}-${pad2(i+1)}`)}
+function perMonths(per){per=per||S.per;const ds=dataMonths();return monthsOf(per).filter(m=>ds.has(m))}
+function lastMonthOf(per){const ms=perMonths(per);return ms.length?ms[ms.length-1]:monthsOf(per).slice(-1)[0]}
+function perLabel(per){per=per||S.per;return per.type==='m'?monthName(per.m):per.type==='q'?`Q${per.q} ${per.y}`:`${tr('ปี')} ${per.y}`}
+function perKey(per){per=per||S.per;return per.type+(per.type==='m'?per.m:per.type==='q'?per.y+'Q'+per.q:per.y)}
+function prevPer(per){per=per||S.per;if(per.type==='m'){const m=prevMonth(per.m);return {type:'m',m,y:+m.slice(0,4),q:Math.ceil(+m.slice(5)/3)}}
+  if(per.type==='q')return per.q>1?{...per,q:per.q-1}:{...per,q:4,y:per.y-1};return {...per,y:per.y-1}}
+function defaultPer(){const ms=[...dataMonths()].sort();const m=ms.length?ms[ms.length-1]:nowYM();return {type:'m',m,y:+m.slice(0,4),q:Math.ceil(+m.slice(5)/3)}}
+function perPicker(){
+  const p=S.per;const ys=[...new Set([...dataMonths()].map(m=>+m.slice(0,4)).concat([+nowYM().slice(0,4),p.y]))].sort();const ds=dataMonths();
+  return `<div class="f"><label>ช่วงเวลา</label><div class="seg" id="perT"><button data-pt="m" class="${p.type==='m'?'on':''}">เดือน</button><button data-pt="q" class="${p.type==='q'?'on':''}">ไตรมาส</button><button data-pt="y" class="${p.type==='y'?'on':''}">ปี</button></div></div>
+  <div class="f"><label>ปี</label><select id="perY">${ys.map(y=>`<option ${y===p.y?'selected':''}>${y}</option>`).join('')}</select></div>
+  ${p.type==='m'?`<div class="f"><label>เดือน</label><select id="perM">${Array.from({length:12},(_,i)=>`${p.y}-${pad2(i+1)}`).map(m=>`<option value="${m}" ${m===p.m?'selected':''}>${monthName(m)}${ds.has(m)?' ●':''}</option>`).join('')}</select></div>`:''}
+  ${p.type==='q'?`<div class="f"><label>ไตรมาส</label><select id="perQ">${[1,2,3,4].map(q=>`<option value="${q}" ${q===p.q?'selected':''}>Q${q}${monthsOf({type:'q',y:p.y,q}).some(m=>ds.has(m))?' ●':''}</option>`).join('')}</select></div>`:''}`;
+}
+function bindPer(){const p=S.per;
+  document.querySelectorAll('#perT button').forEach(b=>b.onclick=()=>{p.type=b.dataset.pt;render()});
+  const y=$('#perY');if(y)y.onchange=()=>{p.y=+y.value;p.m=`${p.y}-${p.m.slice(5)}`;render()};
+  const m=$('#perM');if(m)m.onchange=()=>{p.m=m.value;p.q=Math.ceil(+p.m.slice(5)/3);render()};
+  const q=$('#perQ');if(q)q.onchange=()=>{p.q=+q.value;render()};
+}
+function perNote(){const ms=perMonths();if(S.per.type==='m')return ms.length?'':`<span class="chip">${esc(tr('ยังไม่มีผลประเมินในช่วงนี้'))}</span>`;
+  return `<span class="sub">${tr('คะแนน')} ${perLabel()} = ${tr('ค่าเฉลี่ยของเดือนที่ประเมิน')} (${ms.length?ms.map(monthName).join(', '):'–'})</span>`}
+
+/* ============ item sets and scores ============ */
+function setOpts(){return [['*','รวม SSOS 2027'],['DASOM','DASOM'],['SSOS','SSOS (ไม่รวม DASOM)'],...kpiList().filter(k=>k!=='DASOM').map(k=>['k:'+k,'KPI: '+k])]}
+function setName(v){const o=setOpts().find(x=>x[0]===v);return o?o[1]:v}
+function setOk(i,set){if(!set||set==='*')return true;if(set==='DASOM')return i.kpi==='DASOM';if(set==='SSOS')return i.kpi!=='DASOM';if(set.startsWith('k:'))return i.kpi===set.slice(2);return true}
+function itemsFor(f){f=f||{};const key=[f.set||'*',f.pillar||'*',f.pos||'*',f.owner||'*'].join('§');let v=RC.it.get(key);
+  if(!v){v={key,items:activeItems().filter(i=>setOk(i,f.set)&&(!f.pillar||f.pillar==='*'||i.pillar===f.pillar)&&(!f.pos||f.pos==='*'||i.pos===f.pos)&&(!f.owner||f.owner==='*'||i.owner===f.owner))};RC.it.set(key,v)}return v}
+/* period score = average of monthly scores in the period */
+function pScore(code,side,F,per){per=per||S.per;const k=`${code}|${side}|${F.key}|${perKey(per)}`;if(RC.sc.has(k))return RC.sc.get(k);
+  const v=F.items.length?avg(perMonths(per).map(m=>overall(rec(m,code,side),F.items))):null;RC.sc.set(k,v);return v}
+function grpAvg(dealers,side,F,per){return avg(dealers.map(d=>pScore(d.code,side,F,per)))}
+function eligible(code,per){const ms=perMonths(per);return ms.length>0&&ms.every(m=>rec(m,code,'GWM'))}
+function evalCount(code,per){return perMonths(per).filter(m=>rec(m,code,'GWM')).length}
+/* rank by GWM score (higher = better) */
+function rankOf(code,dealers,F,per){const arr=dealers.map(d=>({c:d.code,v:pScore(d.code,'GWM',F,per)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);const i=arr.findIndex(x=>x.c===code);return i<0?null:{r:i+1,n:arr.length}}
+const fmtRank=r=>r?`${r.r} / ${r.n}`:'–';
+function diffHtml(v){return v==null?'<span class="sub">–</span>':`<span style="color:${v>=0?'var(--ok)':'var(--bad)'};font-weight:600">${v>=0?'+':''}${v.toFixed(1)}</span>`}
+
+/* ============ sorting ============ */
+S.sort={};
+function sortRows(id,rows,defK,defDir){const st=S.sort[id]||(S.sort[id]={k:defK,dir:defDir});const k=st.k;
+  return [...rows].sort((a,b)=>{const x=a[k],y=b[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?String(x).localeCompare(String(y)):x-y)*st.dir})}
+function th(id,k,label,cls,style){const st=S.sort[id];const on=st&&st.k===k;return `<th class="s ${cls||''}" data-sid="${id}" data-sk="${esc(k)}" ${style?`style="${style}"`:''} title="คลิกเพื่อเรียง">${label}<span style="color:var(--gwm)">${on?(st.dir>0?' ▲':' ▼'):''}</span></th>`}
+function bindSort(){document.querySelectorAll('th[data-sid]').forEach(t=>t.onclick=()=>{const st=S.sort[t.dataset.sid];if(st.k===t.dataset.sk)st.dir*=-1;else{st.k=t.dataset.sk;st.dir=-1}render()})}
+const SORTHINT='<span class="sub">คลิกหัวคอลัมน์เพื่อเรียง ▼ มาก→น้อย / ▲ น้อย→มาก</span>';
+function chartOrder(labels,series,mode){
+  const idx=labels.map((_,i)=>i);if(mode&&mode!=='none')idx.sort((a,b)=>{const x=series[0][a],y=series[0][b];if(x==null)return 1;if(y==null)return -1;return mode==='desc'?y-x:x-y});
+  return {labels:idx.map(i=>labels[i]),series:series.map(s=>idx.map(i=>s[i])),idx}}
+function openPS(code){S.scv.code=code;S.view='sc';render();window.scrollTo(0,0)}
+const psLink=d=>`<a href="#" class="pslink" data-ps="${d.code}">${esc(d.name)}</a>`;
+function bindPsLinks(){document.querySelectorAll('a.pslink').forEach(a=>a.onclick=e=>{e.preventDefault();openPS(a.dataset.ps)})}
+const sel=(id,lab,val,opts,attr)=>`<div class="f"><label>${lab}</label><select id="${id}" ${attr||''}>${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+
+/* ============ dashboard: 3 fixed panels ============ */
+const PAL=['#c8102e','#1f2937','#2563eb','#d97706','#0f766e','#7c3aed','#db2777','#65a30d','#64748b','#0891b2','#a16207','#9ca3af'];
+function legendHtml(defs){return `<div class="legend">${defs.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.label)}</span>`).join('')}</div>`}
+function sideDefs(side){const d=[];if(side!=='Partner')d.push({label:'GWM',color:CG,side:'GWM'});if(side!=='GWM')d.push({label:'Partner self',color:CP,side:'Partner'});return d}
+function dashDealers(){const d=S.dash;return dealersForUser().filter(x=>(d.rsm==='*'||x.rsm===d.rsm)&&(d.region==='*'||x.region===d.region))}
+/* weight model: KPI weight × each group's share of item weight inside the KPI */
+function dimDefs(by){if(by==='kpi')return kpiList().map(k=>({key:k,label:k,f:{set:'k:'+k}}));
+  if(by==='pos')return [...POSITIONS,''].filter(p=>activeItems().some(i=>(i.pos||'')===p)).map(p=>({key:p,label:p||tr('ไม่ระบุตำแหน่ง'),f:{pos:p}}));
+  return gwmEvals().map(e=>({key:e.id,label:e.name,f:{owner:e.id}}))}
+function dimOf(i,by){return by==='kpi'?i.kpi:by==='pos'?(i.pos||''):i.owner}
+function weightModel(by,dealers,side,code){
+  const items=activeItems();const kws=kpiList().filter(k=>items.some(i=>i.kpi===k)&&+DB.kpiW[k]>0);const totKw=kws.reduce((s,k)=>s+(+DB.kpiW[k]),0)||1;
+  const rows={};dimDefs(by).forEach(d=>rows[d.key]={...d,w:0,earned:0,scored:0});
+  kws.forEach(k=>{const its=items.filter(i=>i.kpi===k);const tw=its.reduce((s,i)=>s+(+i.w||0),0)||1;const kw=+DB.kpiW[k]/totKw*100;
+    const groups={};its.forEach(i=>{const g=dimOf(i,by);(groups[g]||(groups[g]=[])).push(i)});
+    const KF=itemsFor({set:'k:'+k});const ks=code?pScore(code,side,KF):grpAvg(dealers,side,KF);
+    const parts=Object.entries(groups).map(([g,gi])=>{const share=gi.reduce((s,i)=>s+(+i.w||0),0)/tw;const w=kw*share;
+      const key=gi.map(i=>i.id).join(',');let F=RC.it.get('ids:'+key);if(!F){F={key:'ids:'+key,items:gi};RC.it.set('ids:'+key,F)}
+      return {g,w,sc:code?pScore(code,side,F):grpAvg(dealers,side,F)}});
+    /* scale the parts so they add up exactly to this KPI's official contribution (N/A answers fall unevenly between parts) */
+    const sc=parts.filter(p=>p.sc!=null);const raw=sc.reduce((s,p)=>s+p.w*p.sc/100,0),sw=sc.reduce((s,p)=>s+p.w,0);
+    const k2=ks!=null&&raw>0?(kw*ks/100)*(sw/kw)/raw:1;
+    parts.forEach(p=>{const r=rows[p.g];if(!r)return;r.w+=p.w;if(p.sc!=null){r.earned+=p.w*p.sc/100*k2;r.scored+=p.w}})});
+  return Object.values(rows).filter(r=>r.w>0.001).map(r=>({...r,score:r.scored?r.earned/r.scored*100:null,lost:r.scored?r.scored-r.earned:null}));
+}
+function weightTable(rows,colorful,cmp){
+  const tw=rows.reduce((s,r)=>s+r.w,0),te=rows.reduce((s,r)=>s+r.earned,0),ts=rows.reduce((s,r)=>s+r.scored,0);
+  return `<table class="wtbl"><tr><th></th><th class="n">${tr('น้ำหนัก')}</th><th class="n">${tr('คะแนน')}</th><th class="n">${tr('ได้จริง')}</th><th class="n">${tr('หายไป')}</th>${cmp?`<th class="n">${tr('เฉลี่ยประเทศ (ได้จริง)')}</th>`:''}<th class="wbarh">${tr('สัดส่วนที่ได้ / น้ำหนักเต็ม')}</th></tr>
+  ${rows.map((r,i)=>`<tr><td>${colorful?`<i class="sw" style="background:${PAL[i%PAL.length]}"></i>`:''}<b>${esc(r.label)}</b></td><td class="n">${r.w.toFixed(1)}%</td><td class="n">${fmt(r.score)}</td><td class="n"><b>${r.scored?r.earned.toFixed(1):'–'}</b></td><td class="n" style="color:var(--bad)">${r.lost!=null?r.lost.toFixed(1):'–'}</td>${cmp?`<td class="n">${cmp[i]!=null?cmp[i].toFixed(1):'–'}</td>`:''}
+    <td class="wbar"><div class="wb"><b style="width:${tw?r.earned/tw*100:0}%"></b><s style="width:${tw&&r.lost?r.lost/tw*100:0}%"></s></div></td></tr>`).join('')}
+  <tr class="tot"><td><b>${tr('รวม')}</b></td><td class="n"><b>${tw.toFixed(0)}%</b></td><td class="n"><b>${ts?fmt(te/ts*100):'–'}</b></td><td class="n"><b>${ts?te.toFixed(1):'–'}</b></td><td class="n" style="color:var(--bad)"><b>${ts?(ts-te).toFixed(1):'–'}</b></td>${cmp?`<td class="n"><b>${cmp.reduce((s,v)=>s+(v||0),0).toFixed(1)}</b></td>`:''}<td></td></tr></table>
+  <div class="sub" style="margin-top:6px">${tr('ได้จริง = น้ำหนัก × คะแนน · ผลรวม "ได้จริง" = คะแนนรวม')}${ts&&ts<tw-0.05?` · ${tr('ส่วนที่ยังไม่มีคำตอบไม่นับ')}`:''}</div>`;
+}
+const centerText={id:'centerText',afterDraw(c,a,o){if(!o||!o.text)return;const {ctx,chartArea:{left,right,top,bottom}}=c;const x=(left+right)/2,y=(top+bottom)/2;ctx.save();ctx.textAlign='center';ctx.fillStyle='#667085';ctx.font='500 12px "IBM Plex Sans Thai",sans-serif';ctx.fillText(o.label||'',x,y-14);ctx.fillStyle='#14171c';ctx.font='700 24px "IBM Plex Sans Thai",sans-serif';ctx.fillText(o.text,x,y+12);ctx.restore()}};
+function doughnut(id,labels,data,center){const el=document.getElementById(id);if(!el)return;
+  charts.push(new Chart(el,{type:'doughnut',plugins:[centerText],data:{labels,datasets:[{data,backgroundColor:labels.map((_,i)=>PAL[i%PAL.length]),borderColor:'#fff',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,cutout:'62%',plugins:{legend:{display:false},centerText:center,tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw.toFixed(1)}%`}}}}}))}
+const BYOPTS=[['ps','ศูนย์บริการ'],['pillar','Process'],['pos','ตำแหน่ง'],['owner','แผนกผู้ประเมิน'],['kpi','Main KPI'],['rsm','RSM'],['region','ภาค']];
+function renderDash(){
+  const d=S.dash;const dealers=dashDealers();const ALL=itemsFor({});
+  const rows0=dealers.map(x=>({d:x,g:pScore(x.code,'GWM',ALL),p:pScore(x.code,'Partner',ALL)}));
+  const gAvg=avg(rows0.map(r=>r.g)),pAvg=avg(rows0.map(r=>r.p));
+  const gPrev=grpAvg(dealers,'GWM',ALL,prevPer());
+  const doneG=rows0.filter(r=>r.g!=null).length,doneP=rows0.filter(r=>r.p!=null).length;
+  const W=S.wt,C=S.cmp,T=S.trd;
+  const opt=(arr,v)=>arr.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('');
+  const setSel=(id,v)=>`<select id="${id}">${opt(setOpts(),v)}</select>`;
+  const sideSel=(id,v,both=true)=>`<select id="${id}">${both?`<option value="both" ${v==='both'?'selected':''}>GWM + Self</option>`:''}<option value="GWM" ${v==='GWM'?'selected':''}>GWM</option><option value="Partner" ${v==='Partner'?'selected':''}>Self</option></select>`;
+  $('#app').innerHTML=`
+  <div class="pagehead"><div><h2>SSOS 2027 Dashboard</h2><div class="sub">${perLabel()} · ${dealers.length} PS${d.rsm!=='*'?' · RSM '+esc(d.rsm):''}${d.region!=='*'?' · '+tr('ภาค')+' '+esc(d.region):''}</div></div>
+  <button class="btn" id="xlsDash">Export Excel</button></div>
+  <div class="filters">${perPicker()}
+    ${sel('fRsm','RSM',d.rsm,[['*','ทั้งหมด'],...RSMS().map(r=>[r,r])])}
+    ${sel('fReg','ภาค',d.region,[['*','ทั้งหมด'],...REGIONS().map(r=>[r,r])])}
+  </div><div style="margin:-6px 0 12px">${perNote()}</div>
+  <div class="kpis">
+    <div class="card kpi"><div class="l">GWM score (เฉลี่ย)</div><div class="v" style="color:var(--gwm)">${fmt(gAvg)}</div><div class="d">${gPrev!=null&&gAvg!=null?`ช่วงก่อน ${fmt(gPrev)} (${fmtGap(gAvg-gPrev)})`:'&nbsp;'}</div></div>
+    <div class="card kpi"><div class="l">Partner self score (เฉลี่ย)</div><div class="v" style="color:var(--self)">${fmt(pAvg)}</div><div class="d">&nbsp;</div></div>
+    <div class="card kpi"><div class="l">Gap (Self − GWM)</div><div class="v ${gAvg!=null&&pAvg!=null&&pAvg-gAvg>0?'gap-pos':'gap-neg'}">${gAvg!=null&&pAvg!=null?fmtGap(pAvg-gAvg):'–'}</div><div class="d">บวก = Partner ให้ตัวเองสูงกว่า GWM</div></div>
+    <div class="card kpi"><div class="l">GWM ประเมินแล้ว</div><div class="v">${doneG}<span class="sub" style="font-size:15px"> / ${dealers.length}</span></div><div class="d">PS</div></div>
+    <div class="card kpi"><div class="l">Partner ประเมินตนเองแล้ว</div><div class="v">${doneP}<span class="sub" style="font-size:15px"> / ${dealers.length}</span></div><div class="d">PS</div></div>
+  </div>
+  <section class="card panel">
+    <div class="chead"><div><div class="eyebrow">1</div><h3>น้ำหนักและคะแนนที่ได้จริง</h3><div class="sub">ส่วนแบ่งน้ำหนักในคะแนนรวม และคะแนนที่ทำได้ในแต่ละส่วน (ค่าเฉลี่ยศูนย์ที่เลือก)</div></div>
+      <div class="cbar"><label class="sub">แบ่งตาม</label><select id="wBy">${opt([['owner','แผนกผู้ประเมิน'],['kpi','Main KPI'],['pos','ตำแหน่ง']],W.by)}</select>${sideSel('wSide',W.side,false)}</div></div>
+    <div class="wgrid"><div class="chartbox" style="height:280px"><canvas id="ch_w"></canvas></div><div id="wTbl" class="tscroll" style="border:0"></div></div>
+  </section>
+  <section class="card panel">
+    <div class="chead"><div><div class="eyebrow">2</div><h3>กราฟเปรียบเทียบ</h3><div class="sub" id="cmpSub"></div></div>
+      <div class="cbar"><label class="sub">เทียบตาม</label><select id="cBy" class="strong">${opt(BYOPTS,C.by)}</select>
+        ${C.by!=='kpi'?setSel('cSet',C.set):''}
+        ${C.by!=='pillar'?`<select id="cPil"><option value="*">ทุก Process</option>${[...new Set(itemsFor({set:C.set}).items.map(i=>i.pillar))].map(v=>`<option ${C.pillar===v?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`:''}
+        ${C.by!=='pos'?`<select id="cPos"><option value="*">ทุกตำแหน่ง</option>${opt(POSITIONS.map(p=>[p,p]),C.pos)}</select>`:''}
+        ${C.by!=='owner'?`<select id="cOwn"><option value="*">ทุกแผนก</option>${opt(gwmEvals().map(e=>[e.id,e.name]),C.owner)}</select>`:''}
+        ${sideSel('cSide',C.side)}
+        <select id="cSort">${opt([['desc','สูง → ต่ำ'],['asc','ต่ำ → สูง'],['none','ลำดับเดิม']],C.sort)}</select></div></div>
+    <div id="lg_cmp"></div><div class="chartbox" style="height:360px"><canvas id="ch_cmp"></canvas></div>
+  </section>
+  <section class="card panel">
+    <div class="chead"><div><div class="eyebrow">3</div><h3>แนวโน้มรายเดือน ${S.per.y}</h3><div class="sub">คลิกแท่งเพื่อดูเดือนนั้น</div></div>
+      <div class="cbar">${setSel('tSet',T.set)}${sideSel('tSide',T.side)}</div></div>
+    <div id="lg_tr"></div><div class="chartbox" style="height:260px"><canvas id="ch_tr"></canvas></div>
+  </section>
+  <section class="card panel" id="rankCard"></section>
+  <section class="card panel" id="topCard"></section>`;
+  bindPer();
+  $('#fRsm').onchange=e=>{d.rsm=e.target.value;render()};$('#fReg').onchange=e=>{d.region=e.target.value;render()};
+  const bindS=(id,o,k,after)=>{const el=$('#'+id);if(el)el.onchange=()=>{o[k]=el.value;if(after)after();render()}};
+  bindS('wBy',W,'by');bindS('wSide',W,'side');
+  bindS('cBy',C,'by');bindS('cSet',C,'set',()=>C.pillar='*');bindS('cPil',C,'pillar');bindS('cPos',C,'pos');bindS('cOwn',C,'owner');bindS('cSide',C,'side');bindS('cSort',C,'sort');
+  bindS('tSet',T,'set');bindS('tSide',T,'side');
+  /* 1. weights */
+  {const wr=weightModel(W.by,dealers,W.side);const tot=wr.reduce((s,r)=>s+r.earned,0),ts=wr.reduce((s,r)=>s+r.scored,0);
+    doughnut('ch_w',wr.map(r=>r.label),wr.map(r=>r.w),{label:tr('คะแนนรวม'),text:ts?(tot/ts*100).toFixed(1)+'%':'–'});
+    $('#wTbl').innerHTML=weightTable(wr,true)}
+  /* 2. comparison */
+  {const f={set:C.by==='kpi'?'*':C.set,pillar:C.by==='pillar'?'*':C.pillar,pos:C.by==='pos'?'*':C.pos,owner:C.by==='owner'?'*':C.owner};
+    const defs=sideDefs(C.side);let labels,ser,click;
+    if(C.by==='ps'){const F=itemsFor(f);labels=dealers.map(x=>x.name.replace(/^GWM\s+/,''));ser=defs.map(s=>dealers.map(x=>pScore(x.code,s.side,F)));click=i=>openPS(dealers[i].code)}
+    else if(C.by==='rsm'||C.by==='region'){const F=itemsFor(f);const vals=[...new Set(dealers.map(x=>x[C.by]))].sort();labels=vals;ser=defs.map(s=>vals.map(v=>grpAvg(dealers.filter(x=>x[C.by]===v),s.side,F)));click=i=>{d[C.by==='rsm'?'rsm':'region']=vals[i];render()}}
+    else{let groups;if(C.by==='pillar')groups=[...new Set(itemsFor({...f,pillar:'*'}).items.map(i=>i.pillar))].map(v=>[v,{...f,pillar:v}]);
+      else if(C.by==='pos')groups=POSITIONS.map(v=>[v,{...f,pos:v}]);
+      else if(C.by==='owner')groups=gwmEvals().map(e=>[e.name,{...f,owner:e.id}]);
+      else groups=[['DASOM',{...f,set:'DASOM'}],['SSOS (excl. DASOM)',{...f,set:'SSOS'}],...kpiList().filter(k=>k!=='DASOM').map(k=>[k,{...f,set:'k:'+k}])];
+      groups=groups.filter(g=>itemsFor(g[1]).items.length);labels=groups.map(g=>g[0]);ser=defs.map(s=>groups.map(g=>grpAvg(dealers,s.side,itemsFor(g[1]))))}
+    const o=chartOrder(labels,ser,C.sort);$('#lg_cmp').innerHTML=legendHtml(defs);
+    const parts=[C.by!=='kpi'?setName(f.set):null,f.pillar!=='*'?'Process '+f.pillar:null,f.pos!=='*'?tr('ตำแหน่ง')+' '+f.pos:null,f.owner!=='*'?tr('แผนก')+' '+f.owner:null].filter(Boolean);
+    $('#cmpSub').textContent=`${labels.length} ${tr('รายการ')} · ${parts.map(tr).join(' · ')}${C.by==='ps'?' · '+tr('คลิกแท่งเพื่อเปิด Scorecard'):''}`;
+    vbars('ch_cmp',o.labels,o.series,defs,click?i=>click(o.idx[i]):null)}
+  /* 3. trend */
+  {const F=itemsFor({set:T.set});const ms=Array.from({length:12},(_,i)=>`${S.per.y}-${pad2(i+1)}`).filter(m=>dataMonths().has(m));const defs=sideDefs(T.side);
+    $('#lg_tr').innerHTML=legendHtml(defs);
+    vbars('ch_tr',ms.map(monthName),defs.map(s=>ms.map(m=>grpAvg(dealers,s.side,F,{type:'m',m}))),defs,i=>{S.per={type:'m',m:ms[i],y:+ms[i].slice(0,4),q:Math.ceil(+ms[i].slice(5)/3)};render()})}
+  renderRanking(dealers);renderTopics(dealers);
+  bindSort();bindPsLinks();
+  $('#xlsDash').onclick=()=>exportDashXlsx(dealers);
+}
+/* wide ranking table — GWM scores, rank by the sorted column */
+function rankExtras(){const x=S.rk.extra;if(x==='pos')return POSITIONS.map(p=>({k:'pos:'+p,t:p,F:itemsFor({pos:p})}));
+  if(x==='pillar')return [...new Set(activeItems().map(i=>i.pillar))].map(p=>({k:'pil:'+p,t:p,F:itemsFor({pillar:p})}));
+  if(x==='owner')return gwmEvals().map(e=>({k:'own:'+e.id,t:e.name,F:itemsFor({owner:e.id})}));
+  if(x==='kpi')return kpiList().filter(k=>k!=='DASOM').map(k=>({k:'kpi:'+k,t:k,F:itemsFor({set:'k:'+k})}));return []}
+function rankRows(dealers){const ALL=itemsFor({}),DA=itemsFor({set:'DASOM'}),SS=itemsFor({set:'SSOS'});const ex=rankExtras();
+  return dealers.map(x=>{const r={d:x,code:x.code,name:x.name,rsm:x.rsm,region:x.region,tot:pScore(x.code,'GWM',ALL),das:pScore(x.code,'GWM',DA),ssos:pScore(x.code,'GWM',SS),self:pScore(x.code,'Partner',ALL),n:evalCount(x.code),elig:eligible(x.code)};
+    r.gap=r.tot!=null&&r.self!=null?r.self-r.tot:null;ex.forEach(e=>r[e.k]=pScore(x.code,'GWM',e.F));return r})}
+function renderRanking(dealers){
+  const ex=rankExtras();let rows=rankRows(dealers);const st=S.sort.rk||(S.sort.rk={k:'tot',dir:-1});
+  const numKey=['name','rsm','region'].includes(st.k)?'tot':st.k;
+  const order=[...rows].filter(r=>r[numKey]!=null&&!(S.rk.elig&&!r.elig)).sort((a,b)=>b[numKey]-a[numKey]);const rk={};order.forEach((r,i)=>rk[r.code]=i+1);
+  if(S.rk.elig&&S.per.type!=='m')rows=rows.filter(r=>r.elig);
+  rows=sortRows('rk',rows,'tot',-1);const nm=perMonths().length;
+  const cellPct=v=>`<td class="n">${fmt(v)}</td>`;
+  $('#rankCard').innerHTML=`<div class="chead"><h3>จัดอันดับศูนย์บริการ (คะแนน GWM · ${perLabel()})</h3><div class="cbar">
+      <select id="rkEx"><option value="none" ${S.rk.extra==='none'?'selected':''}>คอลัมน์เพิ่ม: ไม่มี</option><option value="pos" ${S.rk.extra==='pos'?'selected':''}>คอลัมน์เพิ่ม: ตำแหน่ง</option><option value="pillar" ${S.rk.extra==='pillar'?'selected':''}>คอลัมน์เพิ่ม: Process</option><option value="owner" ${S.rk.extra==='owner'?'selected':''}>คอลัมน์เพิ่ม: แผนกผู้ประเมิน</option><option value="kpi" ${S.rk.extra==='kpi'?'selected':''}>คอลัมน์เพิ่ม: Main KPI</option></select>
+      ${S.per.type!=='m'?`<label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rkEl" ${S.rk.elig?'checked':''}>เฉพาะศูนย์ที่ประเมินครบ</label>`:''}</div></div>
+    <div class="sub" style="margin-bottom:8px">อันดับคิดจากคอลัมน์ที่เลือกเรียง (คะแนนสูง = อันดับ 1) · ${SORTHINT}</div>
+    <div class="tscroll"><table><tr><th class="n">อันดับ</th>${th('rk','name','ศูนย์บริการ')}${th('rk','rsm','RSM')}${th('rk','region','ภาค')}${th('rk','tot','คะแนนรวม','n')}${th('rk','das','DASOM','n')}${th('rk','ssos','SSOS','n')}${th('rk','self','Self รวม','n')}${th('rk','gap','Gap','n')}${ex.map(e=>th('rk',e.k,esc(e.t),'n')).join('')}${S.per.type!=='m'?`<th class="n">${tr('เดือนที่ประเมิน')}</th>`:''}</tr>
+    ${rows.map(r=>`<tr><td class="n"><b>${rk[r.code]??'–'}</b></td><td>${psLink(r.d)}<div class="sub">${r.code}</div></td><td>${esc(r.rsm)}</td><td>${esc(r.region)}</td>${cellPct(r.tot)}${cellPct(r.das)}${cellPct(r.ssos)}${cellPct(r.self)}<td class="n ${r.gap>0?'gap-pos':'gap-neg'}">${fmtGap(r.gap)}</td>${ex.map(e=>cellPct(r[e.k])).join('')}${S.per.type!=='m'?`<td class="n">${r.n}/${nm}${r.elig?' ✓':''}</td>`:''}</tr>`).join('')}</table></div>`;
+  $('#rkEx').onchange=e=>{S.rk.extra=e.target.value;render()};const el=$('#rkEl');if(el)el.onchange=()=>{S.rk.elig=el.checked;render()};
+}
+function topicPct(it,dealers,side,per){per=per||S.per;return avg(perMonths(per).map(m=>tally1(it,dealers,m,side)))}
+function renderTopics(dealers){
+  const f=S.tf;const F=itemsFor(f);
+  let topics=F.items.map(it=>{const g=topicPct(it,dealers,'GWM'),p=topicPct(it,dealers,'Partner');return {it,no:it.no,q:qText(it),pillar:it.pillar,pos:it.pos,owner:it.owner,g,p,gap:(g!=null&&p!=null)?p-g:null}});
+  topics=sortRows('top',topics,'gap',-1);
+  $('#topCard').innerHTML=`<div class="chead"><h3>เทียบรายข้อ (Topic) ทุกศูนย์</h3><div class="cbar">
+    <select data-tf="set">${setOpts().map(([v,t])=>`<option value="${esc(v)}" ${f.set===v?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <select data-tf="pillar"><option value="*">ทุก Process</option>${[...new Set(itemsFor({set:f.set}).items.map(i=>i.pillar))].map(v=>`<option ${f.pillar===v?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>
+    <select data-tf="pos"><option value="*">ทุกตำแหน่ง</option>${POSITIONS.map(v=>`<option ${f.pos===v?'selected':''}>${v}</option>`).join('')}</select>
+    <select data-tf="owner"><option value="*">ทุกแผนก</option>${gwmEvals().map(e=>`<option value="${esc(e.id)}" ${f.owner===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div></div>
+    <div class="sub" style="margin-bottom:8px">${SORTHINT}</div>
+    <div class="tscroll"><table><tr>${th('top','no','No.','n')}${th('top','q','หัวข้อ')}${th('top','pillar','Process')}${th('top','pos','ตำแหน่ง')}${th('top','owner','แผนก GWM')}${th('top','g','GWM Yes%','n')}${th('top','p','Self Yes%','n')}${th('top','gap','Gap','n')}</tr>
+    ${topics.map(t=>`<tr><td class="n">${t.no}</td><td data-nt>${esc(t.q)}</td><td>${esc(t.pillar)}</td><td>${esc(t.pos)}</td><td>${esc(t.owner)}</td><td class="n" style="font-weight:600">${fmt(t.g)}</td><td class="n">${fmt(t.p)}</td><td class="n ${t.gap>0?'gap-pos':'gap-neg'}">${fmtGap(t.gap)}</td></tr>`).join('')}</table></div>`;
+  document.querySelectorAll('[data-tf]').forEach(s=>s.onchange=()=>{f[s.dataset.tf]=s.value;if(s.dataset.tf==='set')f.pillar='*';render()});
+  S._topics=topics;
+}
+function tally1(it,dealers,m,side){let y=0,t=0;dealers.forEach(x=>{const r=rec(m,x.code,side);const v=r&&r.a[it.id]&&r.a[it.id].v;if(v==='Y'){y++;t++}else if(v==='N')t++});return t?y/t*100:null}
+const CG='#c8102e',CP='#475467';
+function vbars(id,labels,series,defs,onClick){
+  const el=document.getElementById(id);if(!el)return;
+  const mobile=innerWidth<700;const box=el.parentElement;
+  /* give each bar group enough room; scroll sideways when the card is too narrow */
+  const need=labels.length*(series.length*(mobile?9:10)+(mobile?14:18));
+  if(box&&box.classList.contains('chartbox')){if(!box.parentElement.classList.contains('cscroll')&&box.parentElement.style.overflowX!=='auto'){const w=document.createElement('div');w.className='cscroll';box.parentElement.insertBefore(w,box);w.appendChild(box)}
+    const cur=parseFloat(box.style.minWidth)||0;box.style.minWidth=Math.max(cur,need)+'px'}
+  const fs=mobile?10:(labels.length>12?10.5:12);
+  charts.push(new Chart(el,{type:'bar',
+    data:{labels,datasets:series.map((s,i)=>({label:defs[i].label,data:s,backgroundColor:defs[i].color,borderRadius:3,barPercentage:.85,categoryPercentage:.75}))},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      onClick:onClick?(e,els)=>{if(els.length)onClick(els[0].index)}:undefined,
+      onHover:onClick?(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default'}:undefined,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw==null?'–':c.raw.toFixed(1)+'%'}`}}},
+      scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',font:{size:mobile?10:11}},grid:{color:'#eef0f3'}},
+        x:{grid:{display:false},ticks:{autoSkip:false,minRotation:0,maxRotation:mobile?90:65,font:{size:fs}}}}}}));
+}
+function exportDashXlsx(dealers){
+  const wb=XLSX.utils.book_new();const ex=rankExtras();const rows=sortRows('rk',rankRows(dealers),'tot',-1);
+  const r1=[['SSOS 2027 Ranking (GWM score)',perLabel()],['Months',perMonths().join(', ')],['RSM / Region',`${S.dash.rsm} / ${S.dash.region}`],[],
+    ['PS code','Partner name','RSM','Region','Total %','DASOM %','SSOS %','Self total %','Gap',...ex.map(e=>e.t),'Months evaluated','Eligible']];
+  const n=v=>v==null?'':+v.toFixed(2);
+  rows.forEach(r=>r1.push([r.code,r.name,r.rsm,r.region,n(r.tot),n(r.das),n(r.ssos),n(r.self),n(r.gap),...ex.map(e=>n(r[e.k])),r.n,r.elig?'Yes':'No']));
+  const ws1=XLSX.utils.aoa_to_sheet(r1);ws1['!cols']=[{wch:11},{wch:34},{wch:12},{wch:10},{wch:9},{wch:9},{wch:9},{wch:10},{wch:8}];XLSX.utils.book_append_sheet(wb,ws1,'Ranking');
+  const r2=[['No.','Main KPI','Process','Question (EN)','Question (TH)','PS in charge','GWM dept','GWM Yes %','Self Yes %','Gap']];
+  (S._topics||[]).forEach(t=>r2.push([t.it.no,t.it.kpi,t.it.pillar,t.it.en,t.it.th,t.it.pos,t.it.owner,n(t.g),n(t.p),n(t.gap)]));
+  const ws2=XLSX.utils.aoa_to_sheet(r2);ws2['!cols']=[{wch:5},{wch:14},{wch:18},{wch:50},{wch:50},{wch:10},{wch:12},{wch:10},{wch:10},{wch:8}];XLSX.utils.book_append_sheet(wb,ws2,'By topic');
+  saveWb(wb,`SSOS2027_Ranking_${perKey()}.xlsx`);
+}
+
+
+/* PDF export: fixed page-width layout, charts frozen as images, text drawn by the browser itself
+   (foreignObject) so Thai vowels/tone marks stay correct on every phone; falls back to the classic renderer */
+async function pdfExport(el,o){
+  if(!window.html2pdf){toast('โหลดตัวสร้าง PDF ไม่สำเร็จ');return}
+  const prevW=el.style.width;el.style.width=o.width+'px';el.classList.add('pdf');charts.forEach(c=>{try{c.resize()}catch(e){}});
+  await new Promise(r=>setTimeout(r,180));
+  const swaps=[...el.querySelectorAll('canvas')].map(c=>{const img=new Image();img.src=c.toDataURL('image/png');img.style.width=c.clientWidth+'px';img.style.height=c.clientHeight+'px';img.style.display='block';c.style.display='none';c.after(img);return [c,img]});
+  await Promise.all([...el.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?1:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,1500)})));
+  const run=fo=>html2pdf().set({margin:[8,8,10,8],image:{type:'jpeg',quality:.92},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:o.bg||'#ffffff',foreignObjectRendering:fo,x:0,y:0,scrollX:0,scrollY:0,windowWidth:o.width+40},
+    jsPDF:{unit:'mm',format:'a4',orientation:o.orientation},pagebreak:{mode:['css'],avoid:o.avoid||['tr']}}).from(el).outputPdf('blob');
+  let blob=null;
+  try{blob=await run(true);if(!blob||blob.size<20000)throw new Error('blank')}catch(e){try{blob=await run(false)}catch(e2){blob=null}}
+  swaps.forEach(([c,img])=>{img.remove();c.style.display=''});
+  el.style.width=prevW;el.classList.remove('pdf');charts.forEach(c=>{try{c.resize()}catch(e){}});
+  if(blob)await saveFile(o.filename,blob);else toast('สร้าง PDF ไม่สำเร็จ');
+}
+/* ============ Scorecard (per service center, per period, with ranks) ============ */
+function renderScorecard(){
+  const u=S.user;const isP=u.role==='partner';
+  if(isP)S.scv.code=u.ps;
+  const pool=[...DB.dealers].sort((a,b)=>a.name.localeCompare(b.name));
+  if(!S.scv.code||!pool.some(x=>x.code===S.scv.code))S.scv.code=(S.dash.rsm!=='*'&&pool.find(x=>x.rsm===S.dash.rsm)||pool[0]).code;
+  const d=DB.dealers.find(x=>x.code===S.scv.code);
+  const nat=DB.dealers,reg=nat.filter(x=>x.region===d.region),rsm=nat.filter(x=>x.rsm===d.rsm);
+  const ms=perMonths();const nEv=evalCount(d.code),elig=eligible(d.code);
+  const tile=(title,F)=>{const g=pScore(d.code,'GWM',F),s=pScore(d.code,'Partner',F),na=grpAvg(nat,'GWM',F),ra=grpAvg(reg,'GWM',F);
+    const rn=rankOf(d.code,nat,F),rr=rankOf(d.code,reg,F),rs=rankOf(d.code,rsm,F);
+    return `<div class="card sctile"><div class="l">${title}</div><div class="v" style="color:var(--gwm)">${fmt(g)}</div>
+      <div class="rk"><div><span>${tr('อันดับประเทศ')}</span><b>${fmtRank(rn)}</b></div><div><span>${tr('อันดับภาค')}</span><b>${fmtRank(rr)}</b></div>${isP?'':`<div><span>${tr('อันดับใน RSM')}</span><b>${fmtRank(rs)}</b></div>`}</div>
+      <div class="sub">${tr('เทียบเฉลี่ยประเทศ')} ${diffHtml(g!=null&&na!=null?g-na:null)} · ${tr('ภาค')} ${diffHtml(g!=null&&ra!=null?g-ra:null)}</div>
+      <div class="sub">Self ${fmt(s)} ${s!=null&&g!=null?`(Gap ${fmtGap(s-g)})`:''}</div></div>`};
+  /* dimension tables */
+  const dimRows=(kind)=>{const list=kind==='pos'?POSITIONS.map(p=>[p,{pos:p}]):kind==='pillar'?[...new Set(activeItems().map(i=>i.pillar))].map(p=>[p,{pillar:p}]):kind==='kpi'?[['DASOM',{set:'DASOM'}],['SSOS (excl. DASOM)',{set:'SSOS'}],...kpiList().filter(k=>k!=='DASOM').map(k=>[k,{set:'k:'+k}])]:gwmEvals().map(e=>[e.name,{owner:e.id}]);
+    return list.map(([name,f])=>{const F=itemsFor(f);if(!F.items.length)return null;const v=pScore(d.code,'GWM',F),na=grpAvg(nat,'GWM',F),ra=grpAvg(reg,'GWM',F);
+      return {name,kind,v,na,ra,dn:v!=null&&na!=null?v-na:null,dr:v!=null&&ra!=null?v-ra:null,rn:rankOf(d.code,nat,F),rr:rankOf(d.code,reg,F),self:pScore(d.code,'Partner',F)}}).filter(Boolean)};
+  const tbl=(id,title,kind)=>{let rows=dimRows(kind).map(r=>({...r,rnk:r.rn?r.rn.r:null,rrk:r.rr?r.rr.r:null}));rows=sortRows(id,rows,'v',-1);
+    return `<div class="card" style="margin-bottom:14px"><div class="chead"><h3>${title}</h3>${SORTHINT}</div><div class="tscroll"><table><tr>${th(id,'name',kind==='pos'?'ตำแหน่ง':kind==='pillar'?'Process':kind==='kpi'?'Main KPI':'แผนกผู้ประเมิน')}${th(id,'v','คะแนน','n')}<th class="barcol" style="width:130px"></th>${th(id,'na','เฉลี่ยประเทศ','n')}${th(id,'dn','ต่าง (ประเทศ)','n')}${th(id,'ra','เฉลี่ยภาค','n')}${th(id,'dr','ต่าง (ภาค)','n')}${th(id,'rnk','อันดับประเทศ','n')}${th(id,'rrk','อันดับภาค','n')}${th(id,'self','Self','n')}</tr>
+    ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="n" style="font-weight:600">${fmt(r.v)}</td><td class="barcol" style="padding-top:14px"><div class="bar"><b style="width:${r.v||0}%"></b><i style="left:${r.na||0}%"></i></div></td><td class="n">${fmt(r.na)}</td><td class="n">${diffHtml(r.dn)}</td><td class="n">${fmt(r.ra)}</td><td class="n">${diffHtml(r.dr)}</td><td class="n">${fmtRank(r.rn)}</td><td class="n">${fmtRank(r.rr)}</td><td class="n">${fmt(r.self)}</td></tr>`).join('')}</table></div></div>`};
+  /* strengths / improvement areas from positions + processes */
+  const pool2=[...dimRows('pos'),...dimRows('pillar')].filter(r=>r.dn!=null);
+  const strong=[...pool2].sort((a,b)=>b.dn-a.dn).filter(r=>r.dn>0).slice(0,5),weak=[...pool2].sort((a,b)=>a.dn-b.dn).filter(r=>r.dn<0).slice(0,5);
+  /* items answered No repeatedly (GWM) and Self-Yes/GWM-No mismatches */
+  const its=activeItems();const noCnt=[],mis=[];
+  its.forEach(it=>{let n=0,mm=0,seen=0;ms.forEach(m=>{const g=rec(m,d.code,'GWM'),s=rec(m,d.code,'Partner');const gv=g&&g.a[it.id]&&g.a[it.id].v,sv=s&&s.a[it.id]&&s.a[it.id].v;if(gv)seen++;if(gv==='N')n++;if(gv==='N'&&sv==='Y')mm++});
+    if(n)noCnt.push({it,n,seen});if(mm)mis.push({it,n:mm})});
+  noCnt.sort((a,b)=>b.n-a.n||a.it.no-b.it.no);mis.sort((a,b)=>b.n-a.n||a.it.no-b.it.no);
+  const li=(r,kindLabel)=>`<li><b>${esc(r.name)}</b> <span class="sub">${kindLabel(r.kind)}</span> · ${fmt(r.v)} <span class="sub">(${tr('ประเทศ')} ${fmt(r.na)})</span> ${diffHtml(r.dn)}</li>`;
+  const kl=k=>k==='pos'?tr('ตำแหน่ง'):'Process';
+  const itemLi=(x,unit)=>`<li><span class="sub">#${x.it.no} · ${esc(x.it.pillar)} · ${esc(x.it.pos)}</span><div data-nt>${esc(qText(x.it))}</div><span class="chip ${x.n>1?'g':''}">${x.n}${unit}</span></li>`;
+  const mU=ms.length>1?` / ${ms.length} ${tr('เดือน')}`:'';
+  $('#app').innerHTML=`
+  <div class="row noprint" style="justify-content:space-between;margin-bottom:6px"><div class="filters" style="margin:0">
+    ${isP?'':`<div class="f" style="min-width:280px"><label>ศูนย์บริการ</label><select id="scPs">${pool.map(x=>`<option value="${x.code}" ${x.code===d.code?'selected':''}>${esc(x.name)} · ${esc(x.rsm)}</option>`).join('')}</select></div>`}
+    ${perPicker()}</div>
+    <div class="row">${isP?'':`<button class="btn" id="scEv">ประเมิน</button>`}<button class="btn" id="scRep">Report</button><button class="btn p" id="scPdf">Export PDF</button></div></div>
+  <div id="scBody" class="scbody">
+  <div class="schead"><div><div class="sub">SSOS 2027 Scorecard · ${perLabel()}</div><h2 style="margin:2px 0">${esc(d.name)}</h2><div class="sub">${d.code} · RSM ${esc(d.rsm)} · ${tr('ภาค')} ${esc(d.region)}</div></div>
+    <div style="text-align:right">${S.per.type==='m'?'':`<div class="sub">${tr('ประเมินแล้ว')} ${nEv}/${ms.length} ${tr('เดือน')}</div><span class="chip ${elig?'ok':''}">${elig?tr('ประเมินครบทุกเดือน'):tr('ประเมินไม่ครบทุกเดือน')}</span>`}<div class="sub" style="margin-top:4px">${tr('คะแนน GWM · อันดับเทียบทุกศูนย์')}</div></div></div>
+  <div class="kpis kpis3">${tile(tr('คะแนนรวม SSOS 2027'),itemsFor({}))}${tile('DASOM',itemsFor({set:'DASOM'}))}${tile(tr('SSOS (ไม่รวม DASOM)'),itemsFor({set:'SSOS'}))}</div>
+  <section class="card panel"><div class="chead"><div><h3>${tr('น้ำหนักและคะแนนที่ได้จริง')}</h3><div class="sub">${tr('ศูนย์นี้เสียคะแนนจากส่วนไหน เทียบกับค่าเฉลี่ยประเทศ')}</div></div>
+    <div class="cbar noprint"><label class="sub">${tr('แบ่งตาม')}</label><select id="scwBy">${[['kpi','Main KPI'],['owner','แผนกผู้ประเมิน'],['pos','ตำแหน่ง']].map(([k,t])=>`<option value="${k}" ${S.scw.by===k?'selected':''}>${tr(t)}</option>`).join('')}</select></div></div>
+    <div class="wgrid"><div class="chartbox" style="height:250px"><canvas id="scW"></canvas></div><div class="tscroll" style="border:0">${(()=>{const mine=weightModel(S.scw.by,null,'GWM',d.code);const natm=weightModel(S.scw.by,nat,'GWM');const cmp=mine.map(r=>{const n=natm.find(x=>x.key===r.key);return n&&n.scored?n.earned:null});S._scw=mine;return weightTable(mine,true,cmp)})()}</div></div></section>
+  <div class="grid2">
+    <div class="card"><h3>✅ ${tr('จุดแข็ง (สูงกว่าค่าเฉลี่ยประเทศมากที่สุด)')}</h3>${strong.length?`<ul class="sclist">${strong.map(r=>li(r,kl)).join('')}</ul>`:`<p class="sub">–</p>`}</div>
+    <div class="card"><h3>⚠️ ${tr('ควรปรับปรุง (ต่ำกว่าค่าเฉลี่ยประเทศมากที่สุด)')}</h3>${weak.length?`<ul class="sclist">${weak.map(r=>li(r,kl)).join('')}</ul>`:`<p class="sub">–</p>`}</div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>${tr('เทียบค่าเฉลี่ย รายตำแหน่ง')}</h3>${legendHtml([{label:d.name.replace(/^GWM\s+/,''),color:CG},{label:tr('เฉลี่ยประเทศ'),color:'#1f2937'},{label:tr('เฉลี่ยภาค')+' '+d.region,color:'#9aa5b4'}])}<div class="chartbox" style="height:260px"><canvas id="scPos"></canvas></div></div>
+  ${tbl('scpos',tr('รายตำแหน่ง'),'pos')}
+  ${tbl('sckpi',tr('ราย Main KPI'),'kpi')}
+  ${tbl('scpil',tr('ราย Process'),'pillar')}
+  ${tbl('scown',tr('รายแผนกผู้ประเมิน'),'owner')}
+  <div class="grid2">
+    <div class="card"><h3>🔁 ${tr('ข้อที่ GWM ให้ No')}${ms.length>1?' '+tr('(เรียงจากจำนวนเดือน)'):''}</h3>${noCnt.length?`<ul class="sclist items">${noCnt.slice(0,12).map(x=>itemLi(x,mU)).join('')}</ul>${noCnt.length>12?`<p class="sub">+${noCnt.length-12}</p>`:''}`:`<p class="sub">–</p>`}</div>
+    <div class="card"><h3>🔍 ${tr('Self ให้ Yes แต่ GWM ให้ No')}</h3><p class="sub" style="margin-top:-6px">${tr('จุดที่ศูนย์ยังมองตัวเองไม่ตรงกับผลตรวจ')}</p>${mis.length?`<ul class="sclist items">${mis.slice(0,12).map(x=>itemLi(x,mU)).join('')}</ul>${mis.length>12?`<p class="sub">+${mis.length-12}</p>`:''}`:`<p class="sub">–</p>`}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>${tr('แนวโน้มรายเดือน')} ${S.per.y}</h3>${legendHtml([{label:d.name.replace(/^GWM\s+/,''),color:CG},{label:tr('เฉลี่ยประเทศ'),color:'#1f2937'},{label:tr('เฉลี่ยภาค')+' '+d.region,color:'#9aa5b4'}])}<div class="chartbox" style="height:240px"><canvas id="scTr"></canvas></div></div>
+  </div>`;
+  bindPer();bindSort();
+  {const m=S._scw||[];const te=m.reduce((s,r)=>s+r.earned,0),ts=m.reduce((s,r)=>s+r.scored,0);doughnut('scW',m.map(r=>r.label),m.map(r=>r.w),{label:tr('คะแนนรวม'),text:ts?(te/ts*100).toFixed(1)+'%':'–'})}
+  if($('#scwBy'))$('#scwBy').onchange=e=>{S.scw.by=e.target.value;render()};
+  if($('#scPs'))$('#scPs').onchange=e=>{S.scv.code=e.target.value;render()};
+  if($('#scEv'))$('#scEv').onclick=()=>{S.ev.ps=d.code;S.ev.m=lastMonthOf(S.per);S.view='ev';render()};
+  $('#scRep').onclick=()=>{S.rep.ps=d.code;S.rep.m=lastMonthOf(S.per);S.view='rep';render()};
+  $('#scPdf').onclick=async()=>{const b=$('#scPdf');b.disabled=true;b.textContent=tr('กำลังสร้าง PDF…');
+    await pdfExport($('#scBody'),{width:730,orientation:'portrait',bg:'#f4f5f7',avoid:['.card','tr','.schead'],filename:`Scorecard_${safeName(d.name)}_${d.code}_${perKey()}.pdf`});
+    b.disabled=false;b.textContent='Export PDF'};
+  const SER=[{label:d.name,color:CG},{label:'nat',color:'#1f2937'},{label:'reg',color:'#9aa5b4'}];
+  const poss=POSITIONS.filter(p=>itemsFor({pos:p}).items.length);
+  vbars('scPos',poss,[poss.map(p=>pScore(d.code,'GWM',itemsFor({pos:p}))),poss.map(p=>grpAvg(nat,'GWM',itemsFor({pos:p}))),poss.map(p=>grpAvg(reg,'GWM',itemsFor({pos:p})))],SER.map((x,i)=>({...x,label:[d.name,tr('เฉลี่ยประเทศ'),tr('เฉลี่ยภาค')][i]})));
+  const yms=Array.from({length:12},(_,i)=>`${S.per.y}-${pad2(i+1)}`).filter(m=>dataMonths().has(m));const ALL=itemsFor({});
+  vbars('scTr',yms.map(monthName),[yms.map(m=>overall(rec(m,d.code,'GWM'),ALL.items)),yms.map(m=>grpAvg(nat,'GWM',ALL,{type:'m',m})),yms.map(m=>grpAvg(reg,'GWM',ALL,{type:'m',m}))],SER.map((x,i)=>({...x,label:[d.name,tr('เฉลี่ยประเทศ'),tr('เฉลี่ยภาค')][i]})));
+}
+
+/* ============ Awards / Leaderboard ============ */
+function awardCats(){const t=S.aw.tab;
+  if(t==='main')return [{t:'คะแนนรวม SSOS 2027',f:{}},{t:'DASOM',f:{set:'DASOM'}},{t:'SSOS (ไม่รวม DASOM)',f:{set:'SSOS'}},{t:'Most Improved',f:{},imp:true}];
+  if(t==='kpi')return kpiList().map(k=>({t:'KPI: '+k,f:{set:'k:'+k}}));
+  if(t==='pos')return POSITIONS.filter(p=>itemsFor({pos:p}).items.length).map(p=>({t:tr('ตำแหน่ง')+' '+p,f:{pos:p}}));
+  if(t==='pillar')return [...new Set(activeItems().map(i=>i.pillar))].map(p=>({t:'Process: '+p,f:{pillar:p}}));
+  return gwmEvals().map(e=>({t:tr('แผนก')+' '+e.name,f:{owner:e.id}}));}
+function awardList(cat,pool){const F=itemsFor(cat.f);const pv=prevPer();
+  const rows=pool.filter(x=>!S.aw.elig||eligible(x.code)).map(x=>{const v=pScore(x.code,'GWM',F);if(cat.imp){const p=pScore(x.code,'GWM',F,pv);return {d:x,v:v!=null&&p!=null?v-p:null,cur:v,prev:p}}return {d:x,v}}).filter(r=>r.v!=null).sort((a,b)=>b.v-a.v);
+  rows.forEach((r,i)=>r.r=i+1);return rows}
+function renderAwards(){
+  const u=S.user;const isP=u.role==='partner';const me=isP?DB.dealers.find(x=>x.code===u.ps):null;
+  const a=S.aw;if(isP&&a.scope!=='nat')a.scope=me.region;
+  const pool=a.scope==='nat'?DB.dealers:DB.dealers.filter(x=>x.region===a.scope);
+  const inelig=pool.filter(x=>!eligible(x.code)).length;const cats=awardCats();
+  const scopes=isP?[['nat','ทั้งประเทศ'],[me.region,tr('ภาค')+' '+me.region]]:[['nat','ทั้งประเทศ'],...REGIONS().map(r=>[r,tr('ภาค')+' '+r])];
+  const tabs=[['main','ภาพรวม'],['kpi','Main KPI'],['pos','ตำแหน่ง'],['pillar','Process'],['owner','แผนกผู้ประเมิน']];
+  const cardsHtml=cats.map((c,ci)=>{const rows=awardList(c,pool);const top=rows.slice(0,a.n);const mine=me?rows.find(r=>r.d.code===me.code):null;
+    return `<div class="card awcard"><h3>${c.imp?'📈 ':''}${esc(tr(c.t))}</h3>${c.imp?`<div class="sub" style="margin:-8px 0 8px">${tr('คะแนนเพิ่มขึ้นจาก')} ${perLabel(prevPer())}</div>`:''}
+      ${top.length?`<ol class="aw">${top.map(r=>`<li class="${me&&r.d.code===me.code?'me':''}"><span class="medal m${r.r}">${r.r}</span><span class="nm">${!isP||r.d.code===me.code?psLink(r.d):esc(r.d.name)}<span class="sub"> · ${esc(r.d.region)}${isP?'':' · '+esc(r.d.rsm)}</span></span><b>${c.imp?fmtGap(r.v):fmt(r.v)}</b></li>`).join('')}</ol>`:`<p class="sub">${tr('ยังไม่มีผลประเมินในช่วงนี้')}</p>`}
+      ${me?`<div class="myrank">${tr('อันดับของคุณ')}: <b>${mine?mine.r+' / '+rows.length:'–'}</b>${mine?` · ${c.imp?fmtGap(mine.v):fmt(mine.v)}`:''}</div>`:''}</div>`}).join('');
+  $('#app').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>Top Ranking</h2><div class="sub">${tr('คะแนน GWM')} · ${perLabel()}${S.aw.elig&&inelig?` · ${tr('ไม่นับศูนย์ที่ประเมินไม่ครบ')} ${inelig} ${tr('ศูนย์')}`:''}</div></div>${isP?'':'<button class="btn" id="awXls">Export Excel</button>'}</div>
+    <div class="filters">${perPicker()}
+      ${sel('awScope','ขอบเขต',a.scope,scopes)}
+      ${sel('awN','จำนวน',a.n,isP?[[10,'Top 10']]:[[5,'Top 5'],[10,'Top 10']])}
+      ${S.per.type!=='m'?`<div class="f"><label>&nbsp;</label><label class="sub" style="display:flex;gap:6px;align-items:center;height:36px"><input type="checkbox" id="awEl" ${a.elig?'checked':''}>เฉพาะศูนย์ที่ประเมินครบ</label></div>`:''}</div>
+    <div class="kpitabs" id="awTabs">${tabs.map(([k,t])=>`<button data-awt="${k}" class="${a.tab===k?'on':''}">${t}</button>`).join('')}</div>
+    <div class="awgrid">${cardsHtml}</div>`;
+  bindPer();bindPsLinks();
+  $('#awScope').onchange=e=>{a.scope=e.target.value;render()};if($('#awEl'))$('#awEl').onchange=e=>{a.elig=e.target.checked;render()};$('#awN').onchange=e=>{a.n=+e.target.value;render()};
+  document.querySelectorAll('[data-awt]').forEach(b=>b.onclick=()=>{a.tab=b.dataset.awt;render()});
+  document.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{S.rep.ps=b.dataset.bp;S.rep.m=lastMonthOf(S.per);S.rep.scope='*';S.view='rep';render()});
+  if($('#awXls'))$('#awXls').onclick=()=>{const keep=a.tab;const aoa=[['SSOS 2027 Top Ranking (GWM score)',perLabel(),a.scope==='nat'?'National':'Region '+a.scope],[a.elig?'Only service centers evaluated in every month of the period':'All service centers with results'],[],['Category','Rank','PS code','Partner name','Region','RSM','Score / change']];
+    ['main','kpi','pos','pillar','owner'].forEach(t=>{a.tab=t;awardCats().forEach(c=>awardList(c,pool).slice(0,a.n).forEach(r=>aoa.push([tr(c.t),r.r,r.d.code,r.d.name,r.d.region,r.d.rsm,+r.v.toFixed(2)])))});a.tab=keep;
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:34},{wch:6},{wch:11},{wch:34},{wch:10},{wch:12},{wch:12}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Top Ranking');saveWb(wb,`SSOS2027_TopRanking_${perKey()}_${a.scope}.xlsx`)};
+}
+
+/* ============ evaluate ============ */
+function evDealers(){const u=S.user;if(u.role==='partner')return DB.dealers.filter(d=>d.code===u.ps);
+  let ds=dealersForUser();if(S.ev.rsm!=='*')ds=ds.filter(d=>d.rsm===S.ev.rsm);return [...ds].sort((a,b)=>a.name.localeCompare(b.name))}
+function canEdit(it){const u=S.user;if(u.role==='admin')return S.ev.side==='Partner'||it.owner===S.ev.evaluator||S.ev.evaluator==='*';if(u.role==='partner')return true;return it.owner===u.evaluator}
+function getRec(create){const k=`${S.ev.m}|${S.ev.ps}|${S.ev.side}`;if(!DB.results[k]&&create)DB.results[k]={a:{}};return DB.results[k]}
+function renderEval(){
+  const e=S.ev,u=S.user;const ds=evDealers();
+  if(!e.ps||!ds.some(d=>d.code===e.ps))e.ps=ds[0]&&ds[0].code;
+  const dealer=DB.dealers.find(d=>d.code===e.ps);
+  const r=getRec(false);
+  const all=activeItems();
+  const mine=all.filter(canEdit);
+  const base=(e.scope==='mine'?mine:all);
+  const byVals=e.by==='pos'?POSITIONS.filter(p=>base.some(i=>i.pos===p)):e.by==='proc'?[...new Set(base.map(i=>i.pillar))]:[];
+  if(e.by!=='all'&&!byVals.includes(e.byv))e.byv=byVals[0]||'';
+  let shown=base.filter(i=>(e.kpi==='*'||i.kpi===e.kpi)&&(e.by!=='pos'||i.pos===e.byv)&&(e.by!=='proc'||i.pillar===e.byv));
+  const mset=new Set(Object.keys(DB.results).filter(k=>k.endsWith('|'+e.ps+'|'+e.side)).map(k=>k.split('|')[0]));
+  const t=tally(r,mine);const done=t.n-t.blank;
+  const sc=overall(r,all);
+  const other=e.side==='GWM'?rec(e.m,e.ps,'Partner'):null;
+  const isAdmin=u.role==='admin';
+  const rsmPick=(u.role==='admin'||(u.role==='gwm'&&!(u.evaluator==='RSM'&&u.rsm!=='*')));
+  $('#app').innerHTML=`
+  <div class="evhead"><div><h2>ประเมิน ${e.side==='Partner'?'(Partner self evaluation)':'(GWM)'}</h2><div class="sub">${dealer?psLink(dealer)+' · '+dealer.code+' · RSM '+esc(dealer.rsm)+' · '+monthName(e.m)+(mset.has(e.m)?' (มีผลแล้ว — แก้ไขได้)':' (ยังไม่มีผล)'):'—'}</div></div>
+  <div style="text-align:right"><div class="sub">ข้อของคุณ ${done}/${t.n} · คะแนนรวม ${fmt(sc)}</div><div class="prog" style="margin-left:auto;margin-top:4px"><b style="width:${t.n?done/t.n*100:0}%"></b></div></div></div>
+  <div class="card noprint">
+    <div class="filters" style="margin:0">
+      <div class="f"><label>เดือนที่ประเมิน / แก้ไข</label><input type="month" id="eM" value="${e.m}"></div>
+      <div class="f"><label>เดือนที่มีผลแล้ว</label><select id="eMs"><option value="">— เลือกเพื่อแก้ไข —</option>${[...mset].sort().reverse().map(m=>`<option value="${m}" ${m===e.m?'selected':''}>${monthName(m)}</option>`).join('')}</select></div>
+      ${rsmPick?`<div class="f"><label>RSM</label><select id="eR"><option value="*">ทั้งหมด</option>${RSMS().map(x=>`<option ${x===e.rsm?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`:''}
+      ${u.role!=='partner'?`<div class="f" style="min-width:280px"><label>ศูนย์บริการ (PS)</label><select id="ePs">${ds.map(d=>`<option value="${d.code}" ${d.code===e.ps?'selected':''}>${esc(d.name)} · ${esc(d.rsm)}</option>`).join('')}</select></div>`:''}
+      ${isAdmin?`<div class="f"><label>ประเมินในนาม</label><select id="eAs"><optgroup label="GWM">${gwmEvals().map(x=>`<option value="GWM|${esc(x.id)}" ${e.side==='GWM'&&e.evaluator===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="GWM|*" ${e.side==='GWM'&&e.evaluator==='*'?'selected':''}>GWM ทุกแผนก</option></optgroup><optgroup label="Partner">${partnerEvals().map(x=>`<option value="Partner|${esc(x.id)}" ${e.side==='Partner'&&e.evaluator===x.id?'selected':''}>${esc(x.name)} (self)</option>`).join('')}</optgroup></select></div>`:''}
+      <div class="f"><label>แสดง</label><div class="seg" id="eScope"><button data-s="all" class="${e.scope==='all'?'on':''}">ทุกแผนก (${all.length})</button><button data-s="mine" class="${e.scope==='mine'?'on':''}">${u.role==='partner'?'ทั้งหมด':'เฉพาะ '+esc(u.role==='admin'?(e.evaluator==='*'?'GWM':e.evaluator):u.evaluator)} (${mine.length})</button></div></div>
+      <div class="f"><label>ประเมินทีละ</label><div class="seg" id="eBy"><button data-b="all" class="${e.by==='all'?'on':''}">ทั้งหมด</button><button data-b="pos" class="${e.by==='pos'?'on':''}">ตำแหน่ง</button><button data-b="proc" class="${e.by==='proc'?'on':''}">Process</button></div></div>
+      ${e.by!=='all'?`<div class="f"><label>${e.by==='pos'?'ตำแหน่ง':'Process'}</label><select id="eByv">${byVals.map(x=>{const n=base.filter(i=>e.by==='pos'?i.pos===x:i.pillar===x);const tt=tally(r,n);return `<option value="${esc(x)}" ${x===e.byv?'selected':''}>${esc(x)} (${tt.n-tt.blank}/${tt.n})</option>`}).join('')}</select></div>`:''}
+      <div class="f"><label>ภาษา</label><div class="seg" id="eLang"><button data-l="th" class="${e.lang==='th'?'on':''}">TH</button><button data-l="en" class="${e.lang==='en'?'on':''}">EN</button><button data-l="both" class="${e.lang==='both'?'on':''}">TH+EN</button></div></div>
+      <div class="f"><label>&nbsp;</label><button class="btn" id="eCopy">คัดลอกจากเดือนก่อน</button></div>
+    </div>
+    <div class="kpitabs" id="eK"><button data-k="*" class="${e.kpi==='*'?'on':''}">ทุก KPI</button>${kpiList().map(k=>{const n=(e.scope==='mine'?mine:all).filter(i=>i.kpi===k).length;return n?`<button data-k="${esc(k)}" class="${e.kpi===k?'on':''}">${esc(k)} (${n})</button>`:''}).join('')}</div>
+  </div>
+  <div id="eList"></div>`;
+  /* list */
+  let html='',lastP=null;
+  shown.forEach(it=>{
+    const key=it.kpi+'›'+it.pillar;
+    if(key!==lastP){const pit=shown.filter(i=>i.kpi===it.kpi&&i.pillar===it.pillar);const pt=tally(r,pit);html+=`<div class="pillar"><span>${esc(it.kpi)} › ${esc(it.pillar)}</span><span class="sub">Yes ${pt.yes} · No ${pt.no} · N/A ${pt.na} · ยังไม่ตอบ ${pt.blank}</span></div>`;lastP=key}
+    const a=(r&&r.a[it.id])||{};const ed=canEdit(it);
+    const q=e.lang==='both'?qText(it,LANG):qText(it,e.lang);
+    const q2=e.lang==='both'&&it.en&&it.th?(LANG==='en'?it.th:it.en):'';
+    const oa=other&&other.a[it.id];
+    html+=`<div class="item ${ed?'':'ro'}" data-id="${it.id}">
+      <div class="no">${it.no}</div>
+      <div><div class="q" data-nt>${esc(q)}</div>${q2?`<div class="qt sub" data-nt>${esc(q2)}</div>`:''}
+        <div class="meta">${it.crit?`<span>📋 ${esc(it.crit)}</span>`:''}<span class="chip">ตำแหน่ง ${esc(it.pos||'-')}</span><span class="chip g">GWM: ${esc(it.owner)}</span>${+it.w!==1?`<span class="chip">weight ${it.w}</span>`:''}</div></div>
+      <div class="ans">
+        <div class="yn">${['Y','N','NA'].map(v=>`<button class="${v} ${a.v===v?'on':''}" data-v="${v}" ${ed?'':'disabled'}>${v==='Y'?'Yes':v==='N'?'No':'N/A'}</button>`).join('')}</div>
+        ${ed?`<textarea class="note" placeholder="หมายเหตุ">${esc(a.n||'')}</textarea>`:(a.n?`<div class="other">📝 <span data-nt>${esc(a.n)}</span></div>`:'')}
+        <div class="photos">${(a.ph||[]).map(pid=>`<div class="ph"><img data-pid="${pid}" alt="">${ed?`<button data-del="${pid}">✕</button>`:''}</div>`).join('')}${ed?`<label class="addph">📷 เพิ่มรูป<input type="file" accept="image/*" multiple hidden></label>`:''}</div>
+        ${oa?`<div class="other">Self: <span class="badge ${oa.v||'E'}">${oa.v||'–'}</span>${oa.n?` · <span data-nt>${esc(oa.n)}</span>`:''}</div>`:''}
+        ${!ed&&a.by?`<div class="other">โดย ${esc(a.by)}</div>`:''}
+      </div></div>`;
+  });
+  $('#eList').innerHTML=(html||'<div class="card empty">ไม่มีข้อที่ต้องประเมินในมุมมองนี้</div>')+`<div class="savebar"><div><b id="sbCount"></b><div class="sub" id="sbLast"></div></div><div class="row"><button class="btn" id="sbBlank">ไปข้อที่ยังไม่ตอบ</button><button class="btn p" id="sbSave">💾 บันทึกผลประเมิน</button></div></div>`;
+  updateSaveBar();
+  $('#sbSave').onclick=async()=>{flushNotes();const rr=getRec(true);const who=S.ev.side==='Partner'?(S.user.evaluator||'SVM'):(S.ev.evaluator==='*'?'Admin':S.ev.evaluator);
+    rr.saved=rr.saved||{};rr.saved[who]=new Date().toISOString();await saveNow();updateSaveBar();
+    const t=tally(rr,activeItems().filter(canEdit));toast(t.blank?`บันทึกแล้ว · ยังไม่ตอบ ${t.blank} ข้อ`:`บันทึกแล้ว · ครบ ${t.n} ข้อ`)};
+  $('#sbBlank').onclick=()=>{const r2=getRec(false);const el=[...document.querySelectorAll('.item:not(.ro)')].find(x=>!(r2&&r2.a[x.dataset.id]&&r2.a[x.dataset.id].v));
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}else toast('ตอบครบทุกข้อในมุมมองนี้แล้ว')};
+  loadThumbs($('#eList'));bindPsLinks(e.m);
+  /* bindings */
+  $('#eM').onchange=x=>{flushNotes();e.m=x.target.value||nowYM();render()};
+  $('#eMs').onchange=x=>{if(!x.target.value)return;flushNotes();e.m=x.target.value;render()};
+  document.querySelectorAll('#eBy button').forEach(b=>b.onclick=()=>{flushNotes();e.by=b.dataset.b;e.byv='';render()});
+  if($('#eByv'))$('#eByv').onchange=x=>{flushNotes();e.byv=x.target.value;render()};
+  if($('#eR'))$('#eR').onchange=x=>{flushNotes();e.rsm=x.target.value;e.ps=null;render()};
+  if($('#ePs'))$('#ePs').onchange=x=>{flushNotes();e.ps=x.target.value;render()};
+  if($('#eAs'))$('#eAs').onchange=x=>{flushNotes();const [s,id]=x.target.value.split('|');e.side=s;e.evaluator=id;render()};
+  document.querySelectorAll('#eScope button').forEach(b=>b.onclick=()=>{flushNotes();e.scope=b.dataset.s;e.kpi='*';render()});
+  document.querySelectorAll('#eLang button').forEach(b=>b.onclick=()=>{flushNotes();e.lang=b.dataset.l;render()});
+  document.querySelectorAll('#eK button').forEach(b=>b.onclick=()=>{flushNotes();e.kpi=b.dataset.k;render()});
+  $('#eCopy').onclick=copyPrev;
+  document.querySelectorAll('.item').forEach(el=>{
+    const id=el.dataset.id;
+    el.querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{const rr=getRec(true);const a=rr.a[id]||(rr.a[id]={});a.v=(a.v===b.dataset.v)?undefined:b.dataset.v;stamp(a);save();
+      el.querySelectorAll('.yn button').forEach(x=>x.classList.toggle('on',x.dataset.v===a.v));updateHead()});
+    const ta=el.querySelector('.note');if(ta){ta.onchange=()=>{const rr=getRec(true);const a=rr.a[id]||(rr.a[id]={});a.n=ta.value.trim();stamp(a);save();toast('บันทึกแล้ว')}}
+    const fi=el.querySelector('input[type=file]');if(fi)fi.onchange=async()=>{const rr=getRec(true);const a=rr.a[id]||(rr.a[id]={});a.ph=a.ph||[];
+      for(const f of fi.files){const data=await compress(f);const pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await phPut(pid,data);a.ph.push(pid)}stamp(a);save();toast('เพิ่มรูปแล้ว');flushNotes();render()};
+    el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const rr=getRec(true);const a=rr.a[id];a.ph=a.ph.filter(p=>p!==b.dataset.del);phDel(b.dataset.del);stamp(a);save();flushNotes();render()});
+  });
+}
+function stamp(a){a.by=S.ev.side==='Partner'?(S.user.evaluator||'SVM'):(S.ev.evaluator==='*'?'Admin':S.ev.evaluator);a.at=new Date().toISOString().slice(0,10)}
+function flushNotes(){document.querySelectorAll('.item .note').forEach(ta=>{const id=ta.closest('.item').dataset.id;const rr=getRec(false);const cur=(rr&&rr.a[id]&&rr.a[id].n)||'';if(ta.value.trim()!==cur){const r2=getRec(true);const a=r2.a[id]||(r2.a[id]={});a.n=ta.value.trim();stamp(a)}});save()}
+function updateSaveBar(){const c=$('#sbCount');if(!c)return;const r=getRec(false);const t=tally(r,activeItems().filter(canEdit));
+  c.textContent=tr('ตอบแล้ว')+` ${t.n-t.blank}/${t.n} `+tr('ข้อ')+(t.blank?` · `+tr('ยังไม่ตอบ')+` ${t.blank}`:' ✓');
+  const sv=r&&r.saved?Object.entries(r.saved).sort((a,b)=>b[1].localeCompare(a[1]))[0]:null;
+  $('#sbLast').textContent=sv?`${tr('บันทึกล่าสุด')} ${new Date(sv[1]).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})} · ${sv[0]} · ${tr('ระบบบันทึกอัตโนมัติทุกครั้งที่กดคำตอบ')}`:tr('ระบบบันทึกอัตโนมัติทุกครั้งที่กดคำตอบ · กดบันทึกเมื่อประเมินเสร็จ')}
+function updateHead(){updateSaveBar();const r=getRec(false);const mine=activeItems().filter(canEdit);const t=tally(r,mine);const done=t.n-t.blank;
+  const h=document.querySelector('.evhead');if(!h)return;const box=h.lastElementChild;box.querySelector('.sub').textContent=`ข้อของคุณ ${done}/${t.n} · คะแนนรวม ${fmt(overall(r,activeItems()))}`;box.querySelector('.prog b').style.width=(t.n?done/t.n*100:0)+'%'}
+function copyPrev(){
+  const pm=prevMonth(S.ev.m);const src=rec(pm,S.ev.ps,S.ev.side);
+  if(!src){toast('ไม่มีข้อมูลเดือน '+monthName(pm));return}
+  const r=getRec(true);let n=0;
+  activeItems().filter(canEdit).forEach(it=>{const s=src.a[it.id];if(s&&s.v&&!(r.a[it.id]&&r.a[it.id].v)){r.a[it.id]={v:s.v,n:s.n||'',by:s.by,at:new Date().toISOString().slice(0,10)};n++}});
+  save();toast(`คัดลอก ${n} ข้อจาก ${monthName(pm)} (ไม่รวมรูป)`);render();
+}
+function compress(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const M=1280;let w=img.width,h=img.height;if(w>M||h>M){const s=M/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.75))};img.onerror=()=>res(fr.result);img.src=fr.result};fr.readAsDataURL(file)})}
+function loadThumbs(root){root.querySelectorAll('img[data-pid]').forEach(async im=>{const d=await phGet(im.dataset.pid);if(d){im.src=d;im.onclick=()=>lightbox(d)}})}
+
+/* ============ DASOM report ============ */
+function RL(en,th){const l=S.rep.lang;return l==='th'?th:l==='both'?`${en} / ${th}`:en}
+function RLs(en,th){return S.rep.lang==='th'?th:en}
+function renderReport(){
+  const p=S.rep,u=S.user;
+  const ds=u.role==='partner'?DB.dealers.filter(d=>d.code===u.ps):[...dealersForUser()].sort((a,b)=>a.name.localeCompare(b.name));
+  const ms=monthsWithData();
+  if(!p.m)p.m=lastMonthOf(S.per)||ms[ms.length-1]||nowYM();
+  if(!p.ps||!ds.some(d=>d.code===p.ps))p.ps=ds[0]&&ds[0].code;
+  const d=DB.dealers.find(x=>x.code===p.ps);
+  const items=activeItems().filter(i=>p.scope==='*'||(p.scope==='SSOS'?i.kpi!=='DASOM':i.kpi===p.scope));
+  const g=rec(p.m,p.ps,'GWM'),s=rec(p.m,p.ps,'Partner');
+  const tg=tally(g,items),ts=tally(s,items);
+  const showG=p.cols!=='self',showS=p.cols!=='gwm';
+  const allMonths=[...new Set([...ms,nowYM(),p.m])].sort();
+  let body='',lastCap=null;
+  const cols=3+(showG?1:0)+(showS?1:0)+2;
+  items.forEach(it=>{
+    const capKey=it.kpi+'|'+it.pillar;
+    if(capKey!==lastCap){body+=`<tr><td class="cap" colspan="${cols}">${(p.scope==='*'||p.scope==='SSOS')?esc(it.kpi)+' › ':''}${esc(it.pillar)}</td></tr>`;lastCap=capKey}
+    const a=g&&g.a[it.id]||{},b=s&&s.a[it.id]||{};
+    const notes=[a.n?`GWM: ${esc(a.n)}`:'',b.n?`Self: ${esc(b.n)}`:''].filter(Boolean).join('<br>');
+    const phs=[...(a.ph||[]),...(b.ph||[])];
+    body+=`<tr><td>${it.no}</td><td>${p.lang==='th'?`<div>${esc(thWrap(qText(it,'th')))}</div>`:p.lang==='en'?`<div>${esc(qText(it,'en'))}</div>`:`${it.en?`<div>${esc(it.en)}</div>`:''}${it.th?`<div style="color:#475467">${esc(thWrap(it.th))}</div>`:''}`}</td><td>${esc(it.crit||'')}</td><td>${esc(it.pos)}</td>
+    ${showG?`<td style="text-align:center"><span class="badge ${a.v||'E'}">${lab(a.v)}</span></td>`:''}${showS?`<td style="text-align:center"><span class="badge ${b.v||'E'}">${lab(b.v)}</span></td>`:''}
+    <td>${notes}${phs.length?`<div>${phs.map(pid=>`<img data-pid="${pid}" alt="">`).join('')}</div>`:''}</td></tr>`;
+  });
+  $('#app').innerHTML=`
+  <div class="card noprint" style="margin-bottom:14px"><div class="filters" style="margin:0">
+    <div class="f"><label>เดือน</label><select id="rM">${allMonths.map(m=>`<option value="${m}" ${m===p.m?'selected':''}>${monthName(m)}</option>`).join('')}</select></div>
+    <div class="f" style="min-width:280px"><label>ศูนย์บริการ (Partner)</label><select id="rPs">${ds.map(x=>`<option value="${x.code}" ${x.code===p.ps?'selected':''}>${esc(x.name)} · ${esc(x.rsm)}</option>`).join('')}</select></div>
+    <div class="f"><label>ชุดหัวข้อ</label><select id="rSc"><option value="DASOM" ${p.scope==='DASOM'?'selected':''}>DASOM (56 ข้อ)</option><option value="SSOS" ${p.scope==='SSOS'?'selected':''}>SSOS อย่างเดียว (ไม่รวม DASOM)</option>${kpiList().filter(k=>k!=='DASOM').map(k=>`<option ${p.scope===k?'selected':''}>${esc(k)}</option>`).join('')}<option value="*" ${p.scope==='*'?'selected':''}>ทุก KPI</option></select></div>
+    <div class="f"><label>ภาษารายงาน</label><div class="seg" id="rLang"><button data-rl="th" class="${p.lang==='th'?'on':''}">TH</button><button data-rl="en" class="${p.lang==='en'?'on':''}">EN</button><button data-rl="both" class="${p.lang==='both'?'on':''}">TH+EN</button></div></div>
+    <div class="f"><label>คอลัมน์ผลประเมิน</label><div class="seg" id="rCols"><button data-c="both" class="${p.cols==='both'?'on':''}">GWM + Self</button><button data-c="gwm" class="${p.cols==='gwm'?'on':''}">GWM</button><button data-c="self" class="${p.cols==='self'?'on':''}">Self</button></div></div>
+    <div class="f"><label>&nbsp;</label><div class="row"><button class="btn p" id="rPdf">Export PDF</button><button class="btn" id="rPrint">พิมพ์</button><button class="btn" id="rXls">Export Excel</button></div></div>
+  </div><div class="sub" style="margin-top:8px">ชื่อไฟล์ PDF / Excel ตั้งเป็น DASOM_ชื่อศูนย์_รหัส_เดือน ให้อัตโนมัติ</div></div>
+  ${d?`<div class="rep" data-nt>
+    <h1>${p.scope==='DASOM'?'Aftersales Dealer Operation Standard Evaluation':'SSOS 2027 Service Standard Evaluation'}</h1>
+    <div class="sub">${p.scope==='DASOM'?'DASOM':p.scope==='*'?'SSOS 2027 — all KPI (incl. DASOM)':p.scope==='SSOS'?'SSOS 2027 (excl. DASOM)':'SSOS 2027 — '+esc(p.scope)} · ${monthName(p.m)}</div>
+    <div class="rephead"><table class="repinfo"><tr><td class="sub">${RLs('Partner name','ชื่อศูนย์บริการ')}</td><td><b>${esc(d.name)}</b></td></tr><tr><td class="sub">${RLs('Partner code','รหัสศูนย์')}</td><td>${d.code}</td></tr><tr><td class="sub">${RLs('RSM / Region','RSM / ภาค')}</td><td>${esc(d.rsm)} · ${esc(d.region)}</td></tr><tr><td class="sub">${RLs('Month','เดือน')}</td><td>${monthName(p.m)}</td></tr><tr><td class="sub">${RLs('Evaluation date','วันที่ประเมิน')}</td><td>${esc(evalDate(g,s))}</td></tr></table>
+    <div class="repscore">${showG?`<div><span class="sub">GWM · Yes %</span><b style="color:var(--gwm)">${fmt(tg.pct)}</b><span class="sub">Yes ${tg.yes} / ${tg.yes+tg.no}${tg.na?` · N/A ${tg.na}`:''}</span></div>`:''}${showS?`<div><span class="sub">Self · Yes %</span><b style="color:var(--self)">${fmt(ts.pct)}</b><span class="sub">Yes ${ts.yes} / ${ts.yes+ts.no}${ts.na?` · N/A ${ts.na}`:''}</span></div>`:''}</div></div>
+    <table class="reptbl"><tr><th style="width:36px">No.</th><th>${RL('Checklist Questions','หัวข้อตรวจ')}</th><th style="width:160px">${RL('Audit Criteria','เกณฑ์การตรวจ')}</th><th style="width:70px">${RL('Position','ตำแหน่ง')}</th>${showG?'<th style="width:62px">GWM</th>':''}${showS?'<th style="width:62px">Self</th>':''}<th style="width:250px">${RL('Notes / Pictures','หมายเหตุ / รูปภาพ')}</th></tr>${body}</table>
+    <div class="sub" style="margin-top:10px">${RLs('Generated','สร้างเมื่อ')} ${new Date().toLocaleString('en-GB')} · ${RLs('Yes % = Yes / (Yes + No), N/A not counted','Yes % = Yes / (Yes + No) ไม่นับ N/A')}</div>
+    <table class="sign"><tr>${[RL('Service Manager','ผู้จัดการศูนย์บริการ'),RL('General Manager / Owner','ผู้จัดการทั่วไป / เจ้าของ'),'RSM'].map(t=>`<td><div class="sline"></div><div>(......................................................)</div><div style="font-weight:600;margin-top:4px">${t}</div><div class="sub" style="margin-top:6px">${RL('Date','วันที่')} ........ / ........ / ............</div></td>`).join('')}</tr></table>
+  </div>`:'<div class="card empty">ไม่มีศูนย์บริการ</div>'}`;
+  loadThumbs($('#app'));
+  $('#rM').onchange=x=>{p.m=x.target.value;render()};
+  $('#rPs').onchange=x=>{p.ps=x.target.value;render()};
+  $('#rSc').onchange=x=>{p.scope=x.target.value;render()};
+  document.querySelectorAll('#rLang button').forEach(b=>b.onclick=()=>{p.lang=b.dataset.rl;render()});
+  document.querySelectorAll('#rCols button').forEach(b=>b.onclick=()=>{p.cols=b.dataset.c;render()});
+  const fname=`${p.scope==='DASOM'?'DASOM':'SSOS2027'}_${safeName(d.name)}_${d.code}_${p.m}`;
+  const imgsReady=()=>Promise.all([...document.querySelectorAll('.rep img')].map(i=>i.complete&&i.src?1:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,1500)})));
+  $('#rPdf').onclick=async()=>{const b=$('#rPdf');b.disabled=true;b.textContent=tr('กำลังสร้าง PDF…');await imgsReady();
+    await pdfExport(document.querySelector('.rep'),{width:1058,orientation:'landscape',bg:'#ffffff',avoid:['tr','.rephead','.sign'],filename:fname+'.pdf'});
+    b.disabled=false;b.textContent='Export PDF'};
+  $('#rPrint').onclick=async()=>{const t=document.title;document.title=fname;await imgsReady();let fired=false;const on=()=>{fired=true};window.addEventListener('beforeprint',on,{once:true});try{window.print()}catch(e){}
+    setTimeout(()=>{document.title=t;window.removeEventListener('beforeprint',on);if(!fired)toast('หน้าต่างนี้ไม่อนุญาตให้พิมพ์ตรง — กด Export PDF แล้วพิมพ์จากไฟล์ PDF')},800)};
+  $('#rXls').onclick=()=>exportRepXlsx(d,items,g,s,tg,ts,showG,showS);
+}
+let SEG=null;try{SEG=new Intl.Segmenter('th',{granularity:'word'})}catch(e){}
+function thWrap(t){if(!SEG)return t;return [...SEG.segment(t)].map(x=>x.segment).join('\u200B')}
+function evalDate(g,s){const ds=[g,s].flatMap(r=>r?Object.values(r.a).map(a=>a.at).filter(Boolean):[]).sort();return ds.length?ds[ds.length-1].split('-').reverse().join('/'):'–'}
+const lab=v=>v==='Y'?'Yes':v==='N'?'No':v==='NA'?'N/A':'–';
+function exportRepXlsx(d,items,g,s,tg,ts,showG,showS){
+  const p=S.rep;
+  const aoa=[['Aftersales Dealer Operation Standard Evaluation'],['Partner name:',d.name],['Partner code:',d.code],['RSM / Region:',`${d.rsm} / ${d.region}`],['Month:',monthName(p.m)],
+    ['Yes % (GWM):',tg.pct==null?'':+tg.pct.toFixed(2),'Yes',tg.yes,'No',tg.no,'N/A',tg.na],['Yes % (Self):',ts.pct==null?'':+ts.pct.toFixed(2),'Yes',ts.yes,'No',ts.no,'N/A',ts.na],[],
+    ['Required Capability','No.','Checklist Questions (EN)','Checklist Questions (TH)','Audit Criteria','Position (PS in charge)','GWM evaluator',...(showG?['Evaluation GWM']:[]),...(showS?['Evaluation Self']:[]),'Notes GWM','Notes Self','Pictures']];
+  items.forEach(it=>{const a=g&&g.a[it.id]||{},b=s&&s.a[it.id]||{};const np=(a.ph||[]).length+(b.ph||[]).length;
+    aoa.push([it.pillar,it.no,it.en,it.th,it.crit||'',it.pos,it.owner,...(showG?[lab(a.v)]:[]),...(showS?[lab(b.v)]:[]),a.n||'',b.n||'',np?`${np} picture(s) — see PDF report`:''])});
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:18},{wch:5},{wch:48},{wch:48},{wch:28},{wch:10},{wch:12},...(showG?[{wch:10}]:[]),...(showS?[{wch:10}]:[]),{wch:30},{wch:30},{wch:22}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,(p.scope==='DASOM'?'DASOM':'SSOS2027').slice(0,31));
+  saveWb(wb,`${p.scope==='DASOM'?'DASOM':'SSOS2027'}_${safeName(d.name)}_${d.code}_${p.m}.xlsx`);
+}
+
+/* ============ settings ============ */
+function renderSettings(){
+  const st=S.set;
+  const tabs=[['items','หัวข้อประเมิน'],['eval','ผู้ประเมิน'],['kpi','น้ำหนัก Main KPI'],['dealers','ศูนย์บริการ'],['data','Data']];
+  let body='';
+  if(st.tab==='items'){
+    const q=st.q.toLowerCase();
+    const list=DB.items.filter(i=>(st.kpi==='*'||i.kpi===st.kpi)&&(!q||(i.no+' '+i.en+' '+i.th+' '+i.pillar).toLowerCase().includes(q)));
+    const gopts=gwmEvals();
+    body=`<div class="filters"><div class="f"><label>Main KPI</label><select id="sK"><option value="*">ทั้งหมด</option>${kpiList().map(k=>`<option ${st.kpi===k?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
+      <div class="f" style="flex:1"><label>ค้นหา</label><input type="text" id="sQ" value="${esc(st.q)}" placeholder="เลขข้อ / คำในหัวข้อ"></div>
+      <div class="f"><label>&nbsp;</label><button class="btn p" id="sAdd">+ เพิ่มหัวข้อ</button></div></div>
+      <div class="sub" style="margin-bottom:8px">${list.length} ข้อ · แก้แล้วบันทึกทันที · "ผู้ประเมิน GWM" = แผนก GWM ที่ให้คะแนนข้อนี้ · "ตำแหน่ง" = ผู้รับผิดชอบฝั่ง PS</div>
+      <div class="tscroll" style="max-height:620px"><table class="settbl"><tr><th style="width:60px">No.</th><th style="width:120px">Main KPI</th><th style="width:130px">Pillar</th><th>คำถาม EN</th><th>คำถาม TH</th><th style="width:150px">Audit criteria</th><th style="width:100px">ตำแหน่ง</th><th style="width:110px">ผู้ประเมิน GWM</th><th style="width:64px">Weight</th><th style="width:44px">ใช้</th><th style="width:40px"></th></tr>
+      ${list.map(i=>`<tr data-id="${i.id}"><td><input type="text" data-f="no" value="${i.no}"></td><td><input type="text" data-f="kpi" value="${esc(i.kpi)}" list="kpis"></td><td><input type="text" data-f="pillar" value="${esc(i.pillar)}"></td>
+        <td><textarea data-f="en">${esc(i.en)}</textarea></td><td><textarea data-f="th">${esc(i.th)}</textarea></td><td><textarea data-f="crit">${esc(i.crit||'')}</textarea></td>
+        <td><select data-f="pos"><option value=""></option>${POSITIONS.map(p=>`<option ${i.pos===p?'selected':''}>${p}</option>`).join('')}</select></td>
+        <td><select data-f="owner">${gopts.map(e=>`<option value="${esc(e.id)}" ${i.owner===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></td>
+        <td><input type="number" data-f="w" value="${i.w}" min="0" step="0.5" style="width:56px"></td><td><input type="checkbox" data-f="active" ${i.active?'checked':''}></td><td><button class="btn sm" data-del="${i.id}">✕</button></td></tr>`).join('')}</table></div>
+      <datalist id="kpis">${kpiList().map(k=>`<option value="${esc(k)}">`).join('')}</datalist>`;
+  }else if(st.tab==='eval'){
+    const block=side=>`<div class="card" style="margin-bottom:12px"><h3>${side==='GWM'?'GWM':'Partner (Self evaluation)'}</h3><table><tr><th>ชื่อ</th><th class="n">จำนวนข้อที่รับผิดชอบ</th><th style="width:90px"></th></tr>
+      ${DB.evaluators.filter(e=>e.side===side).map(e=>`<tr><td><input type="text" data-ren="${esc(e.id)}" value="${esc(e.name)}"></td><td class="n">${side==='GWM'?DB.items.filter(i=>i.owner===e.id&&i.active).length:'ทุกข้อ'}</td><td><button class="btn sm" data-dele="${esc(e.id)}">ลบ</button></td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:10px"><input type="text" id="new${side}" placeholder="ชื่อผู้ประเมินใหม่"><button class="btn" data-adde="${side}">+ เพิ่ม</button></div></div>`;
+    const P=PASS();
+    body=`<p class="sub">ลบผู้ประเมิน GWM แล้ว ข้อที่เขารับผิดชอบจะย้ายไปให้ผู้ประเมิน GWM คนแรก เปลี่ยนเจ้าของรายข้อได้ที่แท็บ "หัวข้อประเมิน"</p>${block('GWM')}${block('Partner')}
+    <div class="card" style="max-width:560px"><h3>รหัสผ่าน</h3><table>${[['rsm','RSM'],['gwm','แผนกอื่นของ GWM (Spare part, CRM, Technical ฯลฯ)'],['partner','Partner (SVM)'],['admin','Admin']].map(([k,t])=>`<tr><td>${t}</td><td><input type="text" data-pw="${k}" value="${esc(P[k])}" style="width:160px"></td></tr>`).join('')}</table><p class="sub">ต้นแบบนี้ยังไม่ได้เข้ารหัส เมื่อย้ายไป Google Sheets จะเก็บที่ฝั่ง server</p></div>`;
+  }else if(st.tab==='kpi'){
+    const tot=kpiList().reduce((s,k)=>s+(+DB.kpiW[k]||0),0);
+    body=`<div class="card" style="max-width:560px"><h3>น้ำหนักของแต่ละ Main KPI ในคะแนนรวม</h3><table><tr><th>Main KPI</th><th class="n">จำนวนข้อ</th><th class="n">น้ำหนัก (%)</th></tr>
+      ${kpiList().map(k=>`<tr><td>${esc(k)}</td><td class="n">${DB.items.filter(i=>i.kpi===k&&i.active).length}</td><td class="n"><input type="number" data-kw="${esc(k)}" value="${DB.kpiW[k]??0}" min="0" style="width:80px;text-align:right"></td></tr>`).join('')}
+      <tr><td><b>รวม</b></td><td></td><td class="n"><b style="color:${tot===100?'var(--ok)':'var(--bad)'}">${tot}%</b></td></tr></table>
+      <p class="sub">คะแนนรวม = ค่าเฉลี่ยถ่วงน้ำหนักของ Yes% ในแต่ละ KPI (KPI ที่ยังไม่มีคำตอบจะไม่นับ) ภายใน KPI ใช้ weight รายข้อ</p></div>`;
+  }else if(st.tab==='dealers'){
+    body=`<div class="card" style="margin-bottom:12px"><h3>ไฟล์รายชื่อศูนย์บริการ + RSM</h3>
+      <p class="sub" style="margin-top:0">ดาวน์โหลดไฟล์ Excel ไปแก้ (เพิ่ม Partner ใหม่ / เปลี่ยน RSM / เปลี่ยนภาค) แล้วอัปโหลดกลับ ระบบจับคู่ด้วยรหัส PS: รหัสเดิม = อัปเดต, รหัสใหม่ = เพิ่ม, แถวที่ status = Closed จะถูกนำออก<br>คอลัมน์: code, name, region, rsm, status</p>
+      <div class="row"><button class="btn" id="dlDealers">ดาวน์โหลดรายชื่อ (.xlsx)</button><label class="btn p">อัปโหลดไฟล์ (.xlsx / .csv)<input type="file" id="upDealers" accept=".xlsx,.xls,.csv" hidden></label></div>
+      <div id="upRes" class="sub" style="margin-top:8px"></div></div>
+      <p class="sub">${DB.dealers.length} ศูนย์ · แก้ RSM / ภาคในตารางได้ทันที</p><div class="tscroll" style="max-height:600px"><table class="settbl"><tr><th>รหัส</th><th>ชื่อ</th><th>ภาค</th><th>RSM</th><th style="width:40px"></th></tr>
+      ${[...DB.dealers].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>`<tr><td>${d.code}</td><td>${esc(d.name)}</td><td><input type="text" data-dreg="${d.code}" value="${esc(d.region)}" list="regs"></td><td><input type="text" data-drsm="${d.code}" value="${esc(d.rsm)}" list="rsms"></td><td><button class="btn sm" data-ddel="${d.code}">✕</button></td></tr>`).join('')}</table></div>
+      <datalist id="rsms">${RSMS().map(r=>`<option value="${esc(r)}">`).join('')}</datalist><datalist id="regs">${REGIONS().map(r=>`<option value="${esc(r)}">`).join('')}</datalist>`;
+  }else{
+    const n=Object.keys(DB.results).length;
+    body=`<div class="card" style="max-width:680px"><h3>ข้อมูล${MODE==='demo'?' (โหมด Demo)':''}</h3><p class="sub">มีผลประเมิน ${n} ชุด</p>
+      ${MODE==='demo'?`<div class="row"><button class="btn" id="dDemo">รีเซ็ต Demo (สร้างข้อมูลสมมติใหม่ทั้งปี)</button></div><p class="sub">Demo ใช้หัวข้อ/ผู้ประเมิน/รายชื่อศูนย์ชุดเดียวกับหน้าจริง ณ ตอนที่สร้าง</p>`
+       :`<div class="row"><button class="btn" id="dClear">ล้างผลประเมินทั้งหมด</button><button class="btn" id="dReset">รีเซ็ตหัวข้อ ผู้ประเมิน น้ำหนัก กลับเป็นค่าเริ่มต้น</button></div>`}
+      <h3 style="margin-top:18px">สำรอง / ย้ายข้อมูล</h3><div class="row"><button class="btn" id="dExp">ดาวน์โหลด Backup (.json)</button><label class="btn">นำเข้า Backup<input type="file" id="dImp" accept=".json" hidden></label></div>
+      <p class="sub">Backup ไม่รวมรูปภาพ (รูปเก็บในเบราว์เซอร์นี้)</p></div>`;
+  }
+  $('#app').innerHTML=`<h2>Settings</h2><div class="stabs">${tabs.map(([k,t])=>`<button class="btn ${st.tab===k?'p':''}" data-st="${k}">${t}</button>`).join('')}</div>${body}`;
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.st;render()});
+  if(st.tab==='items'){
+    $('#sK').onchange=x=>{st.kpi=x.target.value;render()};
+    $('#sQ').oninput=x=>{st.q=x.target.value;clearTimeout(st._t);st._t=setTimeout(()=>{const pos=x.target.selectionStart;render();const n=$('#sQ');n.focus();n.setSelectionRange(pos,pos)},250)};
+    document.querySelectorAll('.settbl tr[data-id]').forEach(tr=>{const it=DB.items.find(i=>i.id===tr.dataset.id);
+      tr.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=()=>{const f=inp.dataset.f;it[f]=f==='active'?inp.checked:f==='w'?+inp.value:f==='no'?(+inp.value||inp.value):inp.value.trim();save();toast('บันทึกแล้ว')})});
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const it=DB.items.find(i=>i.id===b.dataset.del);if(!await confirmBox(`ลบข้อ ${it.no}? ผลประเมินของข้อนี้จะไม่ถูกนับ`))return;DB.items=DB.items.filter(i=>i!==it);save();render()});
+    $('#sAdd').onclick=()=>{const k=st.kpi!=='*'?st.kpi:'Other';const no=Math.max(...DB.items.map(i=>+i.no||0))+1;DB.items.push({id:'i'+Date.now().toString(36),no,kpi:k,pillar:k,en:'',th:'หัวข้อใหม่',pos:'SVM',crit:'',w:1,owner:gwmEvals()[0].id,active:true});save();st.q=String(no);render()};
+  }else if(st.tab==='eval'){
+    document.querySelectorAll('[data-ren]').forEach(i=>i.onchange=()=>{const e=evById(i.dataset.ren);e.name=i.value.trim()||e.name;save();toast('บันทึกแล้ว');render()});
+    document.querySelectorAll('[data-dele]').forEach(b=>b.onclick=async()=>{const e=evById(b.dataset.dele);const same=DB.evaluators.filter(x=>x.side===e.side);if(same.length<2){toast('ต้องมีอย่างน้อย 1 คนในแต่ละฝั่ง');return}
+      if(!await confirmBox(`ลบผู้ประเมิน ${e.name}?`))return;DB.evaluators=DB.evaluators.filter(x=>x!==e);if(e.side==='GWM'){const to=gwmEvals()[0].id;DB.items.forEach(i=>{if(i.owner===e.id)i.owner=to})}save();render()});
+    document.querySelectorAll('[data-pw]').forEach(i=>i.onchange=()=>{const v=i.value.trim();if(!v){toast('รหัสผ่านว่างไม่ได้');render();return}DB.pass=Object.assign(PASS(),{[i.dataset.pw]:v});save();toast('เปลี่ยนรหัสผ่านแล้ว')});
+    document.querySelectorAll('[data-adde]').forEach(b=>b.onclick=()=>{const side=b.dataset.adde;const v=$('#new'+side).value.trim();if(!v)return;if(evById(v)){toast('มีชื่อนี้แล้ว');return}DB.evaluators.push({id:v,name:v,side});save();render()});
+  }else if(st.tab==='kpi'){
+    document.querySelectorAll('[data-kw]').forEach(i=>i.onchange=()=>{DB.kpiW[i.dataset.kw]=+i.value||0;save();render()});
+  }else if(st.tab==='dealers'){
+    document.querySelectorAll('[data-drsm]').forEach(i=>i.onchange=()=>{DB.dealers.find(d=>d.code===i.dataset.drsm).rsm=i.value.trim();save();toast('บันทึกแล้ว')});
+    document.querySelectorAll('[data-dreg]').forEach(i=>i.onchange=()=>{DB.dealers.find(d=>d.code===i.dataset.dreg).region=i.value.trim();save();toast('บันทึกแล้ว')});
+    document.querySelectorAll('[data-ddel]').forEach(b=>b.onclick=async()=>{const d=DB.dealers.find(x=>x.code===b.dataset.ddel);if(!await confirmBox(`นำ ${d.name} ออกจากรายชื่อ? (ผลประเมินเก่ายังเก็บไว้)`))return;DB.dealers=DB.dealers.filter(x=>x!==d);save();render()});
+    $('#dlDealers').onclick=()=>{const aoa=[['code','name','region','rsm','status'],...[...DB.dealers].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>[d.code,d.name,d.region,d.rsm,'Operating'])];
+      const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:11},{wch:36},{wch:12},{wch:14},{wch:11}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Partners');saveWb(wb,`SSOS2027_Partners_RSM_${new Date().toISOString().slice(0,10)}.xlsx`)};
+    $('#upDealers').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+      try{const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+        const pick=(r,names)=>{for(const k of Object.keys(r)){if(names.includes(k.trim().toLowerCase()))return String(r[k]).trim()}return ''};
+        let add=0,upd=0,rem=0,skip=0;const changes=[];
+        rows.forEach(r=>{const code=pick(r,['code','ps code','รหัส','dealer code']);if(!code){skip++;return}
+          const name=pick(r,['name','partner name','ชื่อ','dealer name']),region=pick(r,['region','ภาค']),rsm=pick(r,['rsm']),status=pick(r,['status','สถานะ']).toLowerCase();
+          const d=DB.dealers.find(x=>x.code===code);
+          if(status==='closed'||status==='ปิด'){if(d){DB.dealers=DB.dealers.filter(x=>x!==d);rem++;changes.push(`− ${d.name}`)}return}
+          if(d){const before=d.rsm;if(name)d.name=name;if(region)d.region=region;if(rsm)d.rsm=rsm;if(rsm&&before!==rsm)changes.push(`${d.name}: RSM ${before} → ${rsm}`);upd++}
+          else{if(!name){skip++;return}DB.dealers.push({code,name,region:region||'-',rsm:rsm||'-'});add++;changes.push(`+ ${name} (${rsm||'-'})`)}});
+        save();render();$('#upRes').innerHTML=`อัปโหลดแล้ว: เพิ่ม ${add} · อัปเดต ${upd} · นำออก ${rem}${skip?` · ข้าม ${skip} แถว (ไม่มีรหัส/ชื่อ)`:''}${changes.length?'<br>'+changes.slice(0,30).map(esc).join('<br>')+(changes.length>30?'<br>…':''):''}`;translateDOM($('#upRes'));
+      }catch(err){toast('อ่านไฟล์ไม่ได้')}};
+  }else{
+    if($('#dClear'))$('#dClear').onclick=async()=>{if(!await confirmBox('ล้างผลประเมินทั้งหมด? กู้คืนไม่ได้ (ยกเว้นมี Backup)'))return;DB.results={};save();render()};
+    if($('#dReset'))$('#dReset').onclick=async()=>{if(!await confirmBox('รีเซ็ตหัวข้อ ผู้ประเมิน และน้ำหนักกลับเป็นค่าเริ่มต้น? (ผลประเมินยังอยู่)'))return;const f=freshDB();['items','evaluators','kpiW'].forEach(k=>DB[k]=f[k]);save();render()};
+    if($('#dDemo'))$('#dDemo').onclick=async()=>{if(!await confirmBox('สร้างข้อมูลสมมติใหม่ทั้งปี? สิ่งที่ลองกรอกใน Demo จะหายไป'))return;await buildDemo();invalidate();S.per=defaultPer();render()};
+    $('#dExp').onclick=()=>{const b=new Blob([JSON.stringify(DB)],{type:'application/json'});saveFile(`SSOS2027_backup_${new Date().toISOString().slice(0,10)}.json`,b)};
+    $('#dImp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.items||!o.results)throw 0;DB=o;save();toast('นำเข้าแล้ว');render()}catch(_){toast('ไฟล์ไม่ถูกต้อง')}})};
+  }
+}
+function confirmBox(msg){return new Promise(res=>{const d=document.createElement('div');d.className='lb';d.innerHTML=`<div class="card" style="max-width:420px"><p style="margin:0 0 14px">${esc(tr(msg))}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-x="0">ยกเลิก</button><button class="btn p" data-x="1">ยืนยัน</button></div></div>`;translateDOM(d);d.onclick=e=>{const x=e.target.dataset&&e.target.dataset.x;if(x!==undefined){d.remove();res(x==='1')}};document.body.appendChild(d)})}
+
+/* ============ boot ============ */
+idbOpen().then(load).then(()=>{resetSession();render()});
+</script>
+</body>
+</html>
