@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T04:34:41.478Z",
+  "updated": "2026-12-24T05:10:05.544Z",
   "modules": [
     {
       "name_th": "GWM Overview Dashboard",
@@ -95,11 +95,11 @@
       ]
     },
     {
-      "name_th": "SSOS",
-      "name_en": "SSOS",
+      "name_th": "SSOS 2027 (Draft)",
+      "name_en": "SSOS 2027 (Draft)",
       "desc_th": "",
       "desc_en": "",
-      "url": "",
+      "url": "https://natchanontitle-cloud.github.io/SSOS-Dasom/",
       "icon": "bg",
       "roles": [
         "rsm"
