@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T07:55:25.728Z",
+  "updated": "2026-12-24T07:56:38.355Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -63,13 +63,13 @@
       "title_th": "ระบบยื่น Invoice (Incentive & Commission)",
       "title_en": "Issue Invoice (Incentive & Commission)",
       "module": "ระบบยื่น Invoice (Incentive & Commission)",
-      "src": "https://gwmafsthi.github.io/Invoice-submission/",
-      "kind": "link",
-      "added": "2026-12-17",
       "roles": [
         "partner",
         "rsm"
-      ]
+      ],
+      "added": "2026-12-24",
+      "kind": "pdf",
+      "src": "manuals/issue-invoice-incentive-commis-202612240756.pdf"
     },
     {
       "title_th": "VOR live",
@@ -154,13 +154,13 @@
       "title_th": "คู่มือยื่น Incentive & commission",
       "title_en": "คู่มือยื่น Incentive & commission",
       "module": "ระบบยื่น Invoice (Incentive & Commission)",
+      "src": "https://gwmglobal.sharepoint.com/:f:/s/AftersalesDepartmentTH/IgA_hEszRsKrRKH-ALNzO812ARIq5iw2Xjo_8G3UEnJmwHE?e=s70IJa",
+      "kind": "link",
+      "added": "2026-12-24",
       "roles": [
         "partner",
         "rsm"
-      ],
-      "added": "2026-12-24",
-      "src": "https://gwmglobal.sharepoint.com/:f:/s/AftersalesDepartmentTH/IgA_hEszRsKrRKH-ALNzO812ARIq5iw2Xjo_8G3UEnJmwHE?e=s70IJa",
-      "kind": "link"
+      ]
     }
   ]
 }
