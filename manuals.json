@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T07:18:54.511Z",
+  "updated": "2026-12-24T01:52:08.711Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -63,13 +63,13 @@
       "title_th": "ระบบยื่น Invoice (Incentive & Commission)",
       "title_en": "Issue Invoice (Incentive & Commission)",
       "module": "ระบบยื่น Invoice (Incentive & Commission)",
+      "src": "https://gwmafsthi.github.io/Invoice-submission/",
+      "kind": "link",
+      "added": "2026-12-17",
       "roles": [
         "partner",
         "rsm"
-      ],
-      "added": "2026-12-17",
-      "src": "https://gwmafsthi.github.io/Invoice-submission/",
-      "kind": "link"
+      ]
     },
     {
       "title_th": "VOR live",
@@ -115,6 +115,17 @@
       "roles": [
         "rsm"
       ]
+    },
+    {
+      "title_th": "SSOS+DASOM Draft",
+      "title_en": "",
+      "module": "",
+      "roles": [
+        "rsm"
+      ],
+      "added": "2026-12-24",
+      "kind": "html",
+      "src": "manuals/ssos-2027-dashboard-202612240152.html"
     }
   ]
 }
