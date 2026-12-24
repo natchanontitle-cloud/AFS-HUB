@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T06:21:56.557Z",
+  "updated": "2026-12-24T06:36:24.909Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -140,15 +140,15 @@
     },
     {
       "title_th": "ผู้จัดการเขตตามศูนย์บริการ_RSM 2027_R1",
-      "title_en": "RSM_Zone_2027_R1",
+      "title_en": "RSM 2027_R1",
       "module": "",
       "roles": [
         "partner",
         "rsm"
       ],
       "added": "2026-12-24",
-      "kind": "pdf",
-      "src": "manuals/rsm_zone_2027_r1-202612240621.pdf"
+      "src": "https://gwmglobal.sharepoint.com/:b:/r/sites/AftersalesDepartmentTH/Shared%20Documents/Field%20Operation/99_RSM%20Department/Back%20up%20and%20Hand%20over%20old%20staff/99)%20RSM/01_Natchanon/00_Portal/RSM/RSM%20_2027.pdf?d=w2ac32887c1e1464696f382d3f0f4e149&csf=1&web=1&e=7XfGwu",
+      "kind": "pdf"
     }
   ]
 }
