@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T01:55:28.857Z",
+  "updated": "2026-12-24T05:02:05.161Z",
   "manuals": [
     {
       "title_th": "Present Dec 2026_อ.Eddy",
@@ -120,12 +120,23 @@
       "title_th": "SSOS+DASOM Draft",
       "title_en": "SSOS+DASOM Draft",
       "module": "",
+      "src": "manuals/ssosdasom-draft-202612240155.html",
+      "kind": "html",
+      "added": "2026-12-24",
+      "roles": [
+        "rsm"
+      ]
+    },
+    {
+      "title_th": "GCIP",
+      "title_en": "GCIP",
+      "module": "",
       "roles": [
         "rsm"
       ],
       "added": "2026-12-24",
-      "kind": "html",
-      "src": "manuals/ssosdasom-draft-202612240155.html"
+      "src": "https://osgreatwall.crm5.dynamics.com/main.aspx?forceUCI=1&pagetype=apps",
+      "kind": "link"
     }
   ]
 }
