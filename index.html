@@ -175,6 +175,15 @@ details.gh ol{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:13p
 .vbody .imgwrap{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:12px}
 .vbody img{max-width:100%;height:auto;cursor:zoom-in;border-radius:6px;box-shadow:var(--shadow)}
 .vbody img.zoom{max-width:none;cursor:zoom-out}
+.pdfwrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#5b5f66;padding:12px 8px}
+.pdfwrap .pg{margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);position:relative}
+.pdfwrap canvas{display:block;width:100%;height:100%}
+.pdfmsg{color:#fff;text-align:center;padding:40px 16px;font-size:14px}
+.pdfmsg a{color:#fff;text-decoration:underline}
+.vtools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vtools .ghost{padding:7px 11px}
+#vPage{font-size:13px;color:var(--muted);min-width:56px;text-align:center}
+@media (max-width:640px){ .vbar{flex-wrap:wrap} .vbar b{flex-basis:100%;order:-1} }
 .vnote{padding:8px 14px;font-size:13px;color:var(--muted);background:var(--card);border-top:1px solid var(--line)}
 .tabs2{display:flex;gap:6px;margin:0 0 16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content}
 .tabs2 button{font:inherit;font-size:14px;border:0;background:none;padding:7px 16px;border-radius:9px;cursor:pointer;color:var(--muted)}
@@ -351,7 +360,7 @@ details.gh ol{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:13p
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast"></div>
 <div class="viewer" id="viewer">
-  <div class="vbar"><button class="back" id="vClose" style="margin:0;padding:9px 16px">← <span data-t="back"></span></button><b id="vTitle"></b><a class="ghost small" id="vOpen" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span data-t="openTab"></span> ↗</a></div>
+  <div class="vbar"><button class="back" id="vClose" style="margin:0;padding:9px 16px">← <span data-t="back"></span></button><b id="vTitle"></b><div class="vtools"><span class="vpdf hide" id="vPage"></span><button class="ghost small vpdf hide" id="vZoomOut" aria-label="zoom out">－</button><button class="ghost small vpdf hide" id="vZoomIn" aria-label="zoom in">＋</button><a class="ghost small" id="vDl" download style="text-decoration:none;color:inherit">⬇</a><a class="ghost small" id="vOpen" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span data-t="openTab"></span> ↗</a></div></div>
   <div class="vbody" id="vBody"></div>
   <div class="vnote hide" id="vNote" data-t="pdfNote"></div>
 </div>
@@ -536,7 +545,8 @@ const KIND_ICON = {
   link:ICONS.link
 };
 const KIND_LABEL = {html:"คู่มือ", pdf:"PDF", image:"รูป", link:"ลิงก์"};
-const kindOf = s => { const x = String(s || "").toLowerCase().split("?")[0];
+const isExternal = s => /^https?:\/\//i.test(String(s || "")) && !String(s).startsWith(location.origin + location.pathname.replace(/[^/]*$/, ""));
+const kindOf = s => { if (isExternal(s)) return "link"; const x = String(s || "").toLowerCase().split("?")[0];
   if (/\.(png|jpe?g|webp|gif|svg)$/.test(x)) return "image"; if (/\.pdf$/.test(x)) return "pdf"; if (/\.html?$/.test(x)) return "html"; return "link"; };
 const mt = m => (lang === "en" ? m.title_en : m.title_th) || m.title_th || m.title_en || "";
 const isNew = m => m.added && (Date.now() - new Date(m.added).getTime()) < 14 * 864e5;
@@ -549,7 +559,7 @@ const manualsFor = mod => visibleManuals().filter(x => sameMod(x.module, mod));
 function normManuals(list){
   return (Array.isArray(list) ? list : []).map(m => ({
     title_th:String(m.title_th || "").trim(), title_en:String(m.title_en || "").trim(), module:String(m.module || ""),
-    src:String(m.src || "").trim(), kind:m.kind || kindOf(m.src), added:m.added || "",
+    src:String(m.src || "").trim(), kind:isExternal(m.src) ? "link" : (m.kind || kindOf(m.src)), added:m.added || "", newtab:!!m.newtab,
     roles:(Array.isArray(m.roles) ? m.roles : ["partner","rsm"]).filter(r => r === "partner" || r === "rsm")
   })).filter(m => (m.title_th || m.title_en) && m.src);
 }
@@ -560,7 +570,7 @@ async function loadManuals(){
 }
 function manCard(m, i){
   return `<button class="man" data-man="${i}"><div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[m.kind] || KIND_ICON.link}</svg></div>
-    <div><b>${esc(mt(m))}${isNew(m) ? `<span class="new">${t("new")}</span>` : ""}</b><small>${esc(KIND_LABEL[m.kind] || "")}${m.module ? " · " + esc(modName(m.module)) : ""}</small></div></button>`;
+    <div><b>${esc(mt(m))}${isNew(m) ? `<span class="new">${t("new")}</span>` : ""}</b><small>${esc(KIND_LABEL[m.kind] || "")}${(m.kind === "link" || m.newtab) ? " ↗" : ""}${m.module ? " · " + esc(modName(m.module)) : ""}</small></div></button>`;
 }
 const modName = key => { const m = MODULES.find(x => sameMod(modKey(x), key)); return m ? nm(m) : key; };
 function renderManuals(){
@@ -575,16 +585,77 @@ function renderManuals(){
     || `<p style="color:var(--muted)">${t("noManual")}</p>`;
 }
 function openManual(m){
-  if (m.kind === "link"){ window.open(m.src, "_blank", "noopener"); return; }
+  if (m.kind === "link" || isExternal(m.src) || m.newtab){ window.open(m.src, "_blank", "noopener"); return; }
   $("vTitle").textContent = mt(m);
-  $("vOpen").href = m.src;
+  $("vOpen").href = m.src; $("vDl").href = m.src; $("vDl").setAttribute("download", (m.src.split("/").pop() || "manual"));
+  $("vDl").classList.toggle("hide", m.kind === "html");
+  document.querySelectorAll(".vpdf").forEach(e => e.classList.toggle("hide", m.kind !== "pdf"));
   const b = $("vBody");
   if (m.kind === "image") b.innerHTML = `<div class="imgwrap"><img src="${esc(m.src)}" alt="${esc(mt(m))}"></div>`;
+  else if (m.kind === "pdf") { b.innerHTML = `<div class="pdfwrap" id="pdfWrap"><div class="pdfmsg">กำลังเปิด PDF…</div></div>`; showPdf(m.src); }
   else b.innerHTML = `<iframe src="${esc(m.src)}" title="${esc(mt(m))}"></iframe>`;
-  $("vNote").classList.toggle("hide", m.kind !== "pdf");
+  $("vNote").classList.add("hide");
   $("viewer").classList.add("on"); document.body.style.overflow = "hidden"; openOverlay("viewer");
 }
-function closeViewer(){ $("viewer").classList.remove("on"); $("vBody").innerHTML = ""; document.body.style.overflow = ""; }
+function closeViewer(){ $("viewer").classList.remove("on"); $("vBody").innerHTML = ""; document.body.style.overflow = ""; PDFV.doc = null; PDFV.token++; }
+
+/* ---------- PDF viewer (PDF.js) — แสดง PDF เองในหน้า Hub ใช้ได้ทั้งมือถือและคอม ---------- */
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const PDFV = {doc:null, zoom:1, token:0, obs:null};
+let pdfjsReady = null;
+function loadPdfJs(){
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsReady) pdfjsReady = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = PDFJS + "pdf.min.js";
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(window.pdfjsLib); };
+    s.onerror = () => { pdfjsReady = null; bad(new Error("load")); }; document.head.appendChild(s); });
+  return pdfjsReady;
+}
+async function showPdf(src){
+  const my = ++PDFV.token; PDFV.zoom = 1;
+  try {
+    const lib = await loadPdfJs();
+    const doc = await lib.getDocument({url:src}).promise;
+    if (my !== PDFV.token) return;
+    PDFV.doc = doc; await layoutPdf();
+  } catch(e){
+    if (my !== PDFV.token) return;
+    const w = $("pdfWrap"); if (w) w.innerHTML = `<div class="pdfmsg">เปิด PDF ในหน้านี้ไม่ได้ — <a href="${esc(src)}" target="_blank" rel="noopener">กดเพื่อเปิดในแท็บใหม่ ↗</a></div>`;
+  }
+}
+async function layoutPdf(){
+  const doc = PDFV.doc, w = $("pdfWrap"); if (!doc || !w) return;
+  const my = PDFV.token, first = await doc.getPage(1), v1 = first.getViewport({scale:1});
+  const fitW = Math.max(200, w.clientWidth - 16), base = Math.min(fitW, 1100) / v1.width, scale = base * PDFV.zoom;
+  if (PDFV.obs) PDFV.obs.disconnect();
+  w.innerHTML = "";
+  const pages = [];
+  for (let i = 1; i <= doc.numPages; i++){
+    const d = document.createElement("div"); d.className = "pg"; d.dataset.n = i;
+    d.style.width = Math.round(v1.width * scale) + "px"; d.style.height = Math.round(v1.height * scale) + "px";
+    w.appendChild(d); pages.push(d);
+  }
+  $("vPage").textContent = `1/${doc.numPages}`;
+  PDFV.obs = new IntersectionObserver(ents => {
+    ents.forEach(en => { if (en.isIntersecting) renderPdfPage(+en.target.dataset.n, en.target, scale, my); });
+    const vis = ents.filter(e => e.isIntersecting).map(e => +e.target.dataset.n); if (vis.length) $("vPage").textContent = `${Math.min(...vis)}/${doc.numPages}`;
+  }, {root:w, rootMargin:"600px 0px"});
+  pages.forEach(p => PDFV.obs.observe(p));
+}
+async function renderPdfPage(n, el, scale, my){
+  if (el.dataset.done === String(scale)) return; el.dataset.done = String(scale);
+  try {
+    const page = await PDFV.doc.getPage(n); if (my !== PDFV.token) return;
+    const vp = page.getViewport({scale}), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    el.style.height = Math.round(vp.height) + "px"; el.style.width = Math.round(vp.width) + "px";
+    const c = document.createElement("canvas"); c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr);
+    await page.render({canvasContext:c.getContext("2d"), viewport:vp, transform: dpr !== 1 ? [dpr,0,0,dpr,0,0] : null}).promise;
+    if (my !== PDFV.token) return; el.innerHTML = ""; el.appendChild(c);
+  } catch(e){ el.dataset.done = ""; }
+}
+function zoomPdf(f){ if (!PDFV.doc) return; PDFV.zoom = Math.min(3, Math.max(.5, PDFV.zoom * f)); layoutPdf(); }
+$("vZoomIn").onclick = () => zoomPdf(1.25);
+$("vZoomOut").onclick = () => zoomPdf(0.8);
+let pdfResizeT; window.addEventListener("resize", () => { clearTimeout(pdfResizeT); pdfResizeT = setTimeout(() => { if (PDFV.doc && $("viewer").classList.contains("on")) layoutPdf(); }, 250); });
 $("vClose").onclick = () => closeOverlay("viewer", closeViewer);
 $("vBody").addEventListener("click", e => { if (e.target.tagName === "IMG") e.target.classList.toggle("zoom"); });
 $("manList").addEventListener("click", e => { const b = e.target.closest("[data-man]"); if (b) openManual(MANUALS[+b.dataset.man]); });
@@ -874,7 +945,9 @@ function drawList(){
       <p class="hint">แนบไฟล์ HTML, PDF หรือรูป (ไม่เกิน 20 MB) หรือใส่ลิงก์ (เช่น YouTube / Google Drive) แล้วกด "บันทึกขึ้นเว็บ"</p>
       <div class="mlist">${mdraft.map((m, i) => `<div class="mrow"><div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[m.kind] || KIND_ICON.link}</svg></div>
         <div class="tx"><b>${esc(m.title_th || m.title_en)}${m._file ? ' <span class="new">รออัปโหลด</span>' : ""}</b><small>${esc(m.module ? modName(m.module) : "ทั่วไป")} · ${m.roles.includes("partner") ? "PS + RSM" : "RSM"} · ${esc(KIND_LABEL[m.kind])}</small></div>${rowActs(i, mdraft.length)}</div>`).join("") || `<p class="hint">ยังไม่มีคู่มือ</p>`}</div>
-      <button class="ghost small" data-a="add" style="margin-top:12px">＋ เพิ่มคู่มือ</button>`;
+      <button class="ghost small" data-a="add" style="margin-top:12px">＋ เพิ่มคู่มือ</button>
+      <button class="ghost small" data-a="clean" style="margin-top:12px">🧹 ล้างไฟล์ค้างใน GitHub</button>
+      <div class="msg" id="cleanMsg"></div>`;
   }
   panel.innerHTML = tabs + body + ghBlock() + `<div class="msg" id="saveMsg"></div>
     <div class="bar"><button class="ghost small" data-a="close">ปิด</button><div class="r">${mtab === "menu" ? `<button class="ghost small" data-a="download">ดาวน์โหลด modules.json</button>` : ""}<button class="enter small" data-a="save">บันทึกขึ้นเว็บ</button></div></div>`;
@@ -918,6 +991,7 @@ function drawManForm(i){
         <input type="file" id="fFile" accept=".html,.htm,.pdf,image/*" hidden>
       </label>
       <label class="full">หรือ ลิงก์<input type="url" id="fLink" value="${isUrl ? esc(m.src) : ""}" placeholder="https://… (YouTube, Google Drive ฯลฯ)"></label>
+      <label class="full"><span class="chk"><span><input type="checkbox" id="fNew" ${m.newtab ? "checked" : ""}> เปิดในหน้าใหม่ (ติ๊กสำหรับไฟล์ HTML ที่เป็นเครื่องมือ เช่น ส่งอีเมล หรือไฟล์ที่เปิดในหน้า Hub แล้วใช้ไม่ได้)</span></span></label>
       <label class="full">ใครเห็นคู่มือนี้
         <div class="chk"><span><input type="checkbox" id="fP" ${m.roles.includes("partner") ? "checked" : ""}> GWM Partner (PS)</span><span><input type="checkbox" id="fR" ${m.roles.includes("rsm") ? "checked" : ""}> GWM RSM</span></div>
       </label>
@@ -937,7 +1011,7 @@ function readManForm(){
   const old = editIdx == null ? null : mdraft[editIdx];
   const roles = [$("fP").checked && "partner", $("fR").checked && "rsm"].filter(Boolean);
   let link = $("fLink").value.trim();
-  const m = {title_th:$("fTTh").value.trim(), title_en:$("fTEn").value.trim(), module:$("fMod").value, roles, added: old ? old.added : new Date().toISOString().slice(0,10)};
+  const m = {title_th:$("fTTh").value.trim(), title_en:$("fTEn").value.trim(), module:$("fMod").value, roles, added: old ? old.added : new Date().toISOString().slice(0,10), newtab:$("fNew").checked};
   if (!m.title_th && !m.title_en) return "ใส่ชื่อคู่มือก่อน";
   if (!roles.length) return "เลือกอย่างน้อย 1 กลุ่มที่เห็นคู่มือนี้";
   if (link){ if (!/^https?:\/\//i.test(link)) link = "https://" + link; m.src = link; m.kind = kindOf(link); if (old && old.src && !/^https?:/i.test(old.src)) pendingDel.push(old.src); }
@@ -1041,7 +1115,24 @@ panel.addEventListener("click", e => {
   else if (a === "save") saveToGitHub();
   else if (a === "download") downloadJson();
   else if (a === "close") closeManager();
+  else if (a === "clean") cleanOrphans(b);
 });
+async function cleanOrphans(btn){
+  const msg = $("cleanMsg"), c = saveGhCfg();
+  if (!c.token){ msg.className = "msg bad"; msg.textContent = "ใส่ GitHub token ก่อน (ดูวิธีในกล่องตั้งค่า)"; return; }
+  if (dirty){ msg.className = "msg bad"; msg.textContent = "กด \"บันทึกขึ้นเว็บ\" ก่อน แล้วค่อยล้างไฟล์ค้าง"; return; }
+  try {
+    const {H} = ghApi(c, "manuals");
+    const r = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/manuals?ref=${c.branch}`, {headers:H, cache:"no-store"});
+    if (!r.ok) throw new Error("อ่านรายชื่อไฟล์ไม่ได้ (" + r.status + ")");
+    const used = new Set(MANUALS.map(m => m.src));
+    const orphans = (await r.json()).filter(f => f.type === "file" && !used.has(f.path));
+    if (!orphans.length){ msg.className = "msg ok"; msg.textContent = "✓ ไม่มีไฟล์ค้าง"; return; }
+    if (!btn.dataset.sure){ btn.dataset.sure = "1"; btn.textContent = `🧹 ยืนยันลบ ${orphans.length} ไฟล์`; msg.className = "msg"; msg.textContent = "ไฟล์ที่ไม่มีคู่มือไหนใช้: " + orphans.map(f => f.name).join(", ") + " — กดปุ่มอีกครั้งเพื่อลบ"; return; }
+    let n = 0; for (const f of orphans){ msg.textContent = `กำลังลบ ${++n}/${orphans.length}…`; await ghDel(c, f.path); }
+    btn.dataset.sure = ""; btn.textContent = "🧹 ล้างไฟล์ค้างใน GitHub"; msg.className = "msg ok"; msg.textContent = `✓ ลบไฟล์ค้างแล้ว ${orphans.length} ไฟล์`;
+  } catch(e){ msg.className = "msg bad"; msg.textContent = "ล้างไม่ได้: " + e.message; }
+}
 sheet.addEventListener("click", e => { if (e.target === sheet) closeManager(); });
 $("manage").onclick = () => openManager("menu");
 $("manManage").onclick = () => openManager("man");
